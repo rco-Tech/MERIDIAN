@@ -352,6 +352,51 @@
   .live-pill.is-paused { color: var(--copper); border-color: rgba(227, 154, 103, 0.45); }
   .live-pill.is-paused .dot { animation: none; opacity: 0.85; }
 
+  .install-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.48rem 0.72rem;
+    border: 1px solid rgba(227, 154, 103, 0.55);
+    border-radius: 5px;
+    background: rgba(227, 154, 103, 0.1);
+    font-family: var(--font-tech);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--copper-bright);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.2s var(--ease), background 0.2s var(--ease), border-color 0.2s var(--ease);
+  }
+
+  .install-btn:hover {
+    border-color: var(--copper);
+    background: rgba(227, 154, 103, 0.2);
+    color: var(--ink);
+  }
+
+  .install-btn:focus-visible {
+    outline: 1px solid var(--copper);
+    outline-offset: 3px;
+  }
+
+  .install-btn[hidden] { display: none; }
+
+  .install-glyph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 13px;
+    height: 13px;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    font-size: 0.68rem;
+    line-height: 1;
+  }
+
   @keyframes pulse {
     0% { box-shadow: 0 0 0 0 rgba(227, 154, 103, 0.55); }
     70% { box-shadow: 0 0 0 7px rgba(227, 154, 103, 0); }
@@ -1826,7 +1871,7 @@
       <span class="on"></span><span></span><span class="on"></span>
     </div>
     <div class="wordmark-text">
-      <a class="wordmark" href="./" aria-label="Meridian — precision world chronometer">MERIDIAN<span class="deg">°</span></a>
+      <a class="wordmark" href="./">MERIDIAN<span class="deg">°</span></a>
       <span class="wordmark-sub">ORBITAL CHRONOMETER // PRIME_00</span>
     </div>
   </div>
@@ -1852,6 +1897,9 @@
       <button type="button" data-fmt="24" aria-pressed="true">24H</button>
       <button type="button" data-fmt="12" aria-pressed="false">12H</button>
     </div>
+    <button type="button" class="install-btn" id="installBtn" hidden aria-label="Install Meridian as an app">
+      <span class="install-glyph" aria-hidden="true">+</span> INSTALL_APP
+    </button>
     <div class="live-pill" id="livePill">
       <span class="dot" aria-hidden="true"></span>
       <span id="liveText">LIVE · LDN</span>
@@ -2259,6 +2307,7 @@
     modeReadout: document.getElementById("modeReadout"),
     modeText: document.getElementById("modeText"),
     liveBtn: document.getElementById("liveBtn"),
+    installBtn: document.getElementById("installBtn"),
     stepBackBtn: document.getElementById("stepBackBtn"),
     stepFwdBtn: document.getElementById("stepFwdBtn"),
     scrub: document.getElementById("scrub"),
@@ -3020,6 +3069,35 @@
 
   els.liveBtn.addEventListener("click", goLive);
   els.pinClose.addEventListener("click", releasePin);
+
+  let deferredInstallPrompt = null;
+  if (els.installBtn) {
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    if (isStandalone) els.installBtn.hidden = true;
+
+    window.addEventListener("beforeinstallprompt", function (event) {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      els.installBtn.hidden = false;
+    });
+
+    els.installBtn.addEventListener("click", function () {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(function (choice) {
+        deferredInstallPrompt = null;
+        els.installBtn.hidden = true;
+        els.announcer.textContent = choice.outcome === "accepted" ? "Installing Meridian." : "Installation dismissed.";
+      });
+    });
+
+    window.addEventListener("appinstalled", function () {
+      deferredInstallPrompt = null;
+      els.installBtn.hidden = true;
+      els.announcer.textContent = "Meridian installed.";
+    });
+  }
+
   els.scrollCue.addEventListener("click", function () {
     document.getElementById("world").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   });
@@ -3132,6 +3210,12 @@
       els.cursorGlow.style.transform = "translate(" + glowX.toFixed(1) + "px, " + glowY.toFixed(1) + "px) translate(-50%, -50%)";
     }
     requestAnimationFrame(frame);
+  }
+
+  if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
   }
 
   setModeUI();

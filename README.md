@@ -2,7 +2,7 @@
 
 **A live world chronometer with an orbital reference ring, LED dot-matrix timekeeping, and a selectable primary city.**
 
-Meridian is a single-file, dependency-free web instrument. Pick any of nine clock nodes; the main display, ring, telemetry, timeline, and city deltas all re-anchor to that city. Every other observatory becomes a phase delta from the selected reference.
+Meridian is a dependency-free web instrument. Pick any of nine clock nodes; the main display, ring, telemetry, timeline, and city deltas all re-anchor to that city. Every other observatory becomes a phase delta from the selected reference.
 
 [**Open the live demo**](https://rco-tech.github.io/MERIDIAN/) · [Report an issue](https://github.com/rco-Tech/MERIDIAN/issues) · [MIT licensed](LICENSE)
 
@@ -17,7 +17,8 @@ Meridian is a single-file, dependency-free web instrument. Pick any of nine cloc
 - **Pinned comparisons** — pin any observatory to plot its phase delta as a patina arc on the ring.
 - **Time-travel scrubber** — scrub or step through the selected city's 24-hour day.
 - **12H / 24H**, keyboard shortcuts, responsive layout, reduced-motion support, and accessible live announcements.
-- **No frameworks, no build step, no runtime dependencies.** The site is a single `index.html`.
+- **PWA-installable** — install it from Edge or Chrome, pin it to the taskbar, or add it to a phone home screen. Works offline after the first visit.
+- **No frameworks, no build step, no runtime dependencies.** The instrument is a single `index.html`; PWA support adds a manifest, icons, and a service worker.
 
 ## Screenshots
 
@@ -27,7 +28,7 @@ Meridian is a single-file, dependency-free web instrument. Pick any of nine cloc
 
 ## Quick start
 
-Because everything is in one file, you can simply open `index.html` in a browser. For local development with correct relative assets:
+Because the instrument is self-contained, you can simply open `index.html` in a browser. For local development with correct relative assets and service-worker support:
 
 ```bash
 # Python
@@ -41,14 +42,35 @@ Then visit <http://localhost:8080>.
 
 No install step is required. Google Fonts are loaded from the network; the page falls back to system fonts when offline.
 
+## Install as an app (PWA)
+
+Meridian ships with a web app manifest, PNG icons, and a service worker.
+
+### Windows / macOS / Linux
+
+- Open the live site in **Edge** or **Chrome**.
+- Click the **install icon** in the address bar, or use **Menu → Apps → Install this site as an app**.
+- Or click the **INSTALL_APP** button in Meridian's header when it appears.
+
+The installed app gets its own window, Start-menu/taskbar entry, and offline shell.
+
+### Android / iOS
+
+- **Android Chrome:** Menu → **Add to Home screen** / **Install app**.
+- **iOS Safari:** Share → **Add to Home Screen**.
+
+The service worker caches the interface shell and the clock's assets. The clock itself is computed locally, so the installed app keeps working offline. Google Fonts are cached after the first successful load; without a network, the page falls back to system fonts.
+
 ## Project structure
 
 ```text
 MERIDIAN/
 ├── index.html                       # Meridian web instrument (standalone)
 ├── 404.html                         # GitHub Pages not-found page
+├── sw.js                            # Service worker / offline shell
 ├── assets/
 │   ├── favicon.svg                  # App icon / favicon
+│   ├── icons/                       # PWA icons (192, 512, maskable)
 │   └── screenshots/                 # README and social-preview imagery
 ├── wallpaper/
 │   └── rtech/                       # rTech 4K vector wallpaper extras
