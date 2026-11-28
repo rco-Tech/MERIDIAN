@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -22,10 +24,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Refresh newswire
+        continue-on-error: true
+        run: node scripts/fetch-news.mjs
+
       - name: Stage static site
         run: |
           mkdir -p _site
-          cp index.html 404.html robots.txt sitemap.xml site.webmanifest sw.js _site/
+          cp index.html 404.html robots.txt sitemap.xml site.webmanifest sw.js news.json _site/
           cp -r assets _site/assets
           cp -r wallpaper _site/wallpaper
 

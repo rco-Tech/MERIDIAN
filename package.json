@@ -10,6 +10,7 @@
   },
   "license": "MIT",
   "scripts": {
+    "news:fetch": "node scripts/fetch-news.mjs",
     "wallpaper:svg": "node wallpaper/rtech/generate-rtech-wallpaper.mjs",
     "wallpaper:studio": "node wallpaper/rtech/build-studio.mjs",
     "wallpaper:build": "npm run wallpaper:svg && npm run wallpaper:studio"

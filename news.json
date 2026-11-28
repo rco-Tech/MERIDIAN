@@ -1,0 +1,13 @@
+{
+  "provider": "NEWSWIRE",
+  "updated": "2026-11-28T00:00:00.000Z",
+  "standby": true,
+  "items": [
+    {
+      "title": "Wire feed standby — headlines refresh on the next deployment",
+      "source": "STANDBY",
+      "link": "https://www.bbc.com/news",
+      "published": "2026-11-28T00:00:00.000Z"
+    }
+  ]
+}

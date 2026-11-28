@@ -44,7 +44,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@300;400;500;600&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Doto:wght@400;600;800&family=JetBrains+Mono:wght@300;400;500;600&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #030506;
@@ -59,6 +59,9 @@
     --copper-bright: #f7b585;
     --copper-soft: #b8774b;
     --copper-glow: rgba(227, 154, 103, 0.45);
+    --signal: #d9483c;
+    --signal-soft: #a83a31;
+    --signal-glow: rgba(217, 72, 60, 0.45);
     --patina: #7fb3a6;
     --patina-glow: rgba(127, 179, 166, 0.4);
     --line: rgba(243, 238, 228, 0.13);
@@ -1217,6 +1220,177 @@
     padding-top: 0.5rem;
   }
 
+  /* ==========================================================================
+     NEWSWIRE STRIP
+     ========================================================================== */
+  .newswire {
+    position: relative;
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: rgba(7, 11, 13, 0.82);
+    overflow: hidden;
+    backdrop-filter: blur(8px);
+  }
+
+  .newswire::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 78px;
+    height: 2px;
+    background: var(--signal);
+    box-shadow: 0 0 14px var(--signal-glow);
+    z-index: 2;
+  }
+
+  .newswire-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.4rem 0.9rem;
+    border-bottom: 1px solid var(--line-soft);
+    background: linear-gradient(90deg, rgba(217, 72, 60, 0.07), transparent 48%);
+    font-family: var(--font-mono);
+    font-size: 0.5rem;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .newswire-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ink-dim);
+    white-space: nowrap;
+  }
+
+  .newswire-kicker .slash { color: var(--signal); }
+
+  .newswire-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    flex: none;
+    background: var(--signal);
+    box-shadow: 0 0 8px var(--signal-glow);
+    animation: pulse 2.2s infinite;
+  }
+
+  .newswire-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.1rem;
+    white-space: nowrap;
+  }
+
+  .newswire-source { color: var(--signal); }
+  .newswire-sync { color: var(--ink-faint); }
+
+  .newswire-tape {
+    position: relative;
+    overflow: hidden;
+    padding: 0.48rem 0 0.42rem;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .newswire-tape::-webkit-scrollbar { display: none; }
+
+  .newswire-track {
+    display: flex;
+    width: max-content;
+    animation: newswire-scroll 48s linear infinite;
+    will-change: transform;
+  }
+
+  .newswire:hover .newswire-track { animation-play-state: paused; }
+
+  .newswire-set {
+    display: flex;
+    align-items: center;
+    flex: none;
+  }
+
+  .newswire-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin-right: 2.1rem;
+    font-family: "Doto", "Chakra Petch", monospace;
+    font-size: clamp(1.05rem, 1.9vw, 1.55rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    color: var(--ink);
+    text-decoration: none;
+    transition: color 0.2s var(--ease);
+  }
+
+  .newswire-item:hover .newswire-title { color: var(--copper-bright); }
+
+  .newswire-item:focus-visible {
+    outline: 1px solid var(--signal);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  .newswire-tag {
+    flex: none;
+    padding: 0.15rem 0.32rem;
+    border: 1px solid rgba(217, 72, 60, 0.42);
+    border-radius: 2px;
+    background: rgba(217, 72, 60, 0.08);
+    font-family: var(--font-mono);
+    font-size: 0.46rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.12em;
+    color: var(--signal);
+    transform: translateY(-0.16em);
+  }
+
+  .newswire-title { transition: color 0.2s var(--ease); }
+
+  .newswire-sep {
+    flex: none;
+    margin-right: 2.1rem;
+    font-size: 0.58rem;
+    line-height: 1;
+    color: var(--signal);
+    opacity: 0.55;
+  }
+
+  .newswire-loading {
+    padding: 0.35rem 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  @keyframes newswire-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .newswire-track { animation: none; }
+    .newswire-tape { overflow-x: auto; }
+    .newswire-set[aria-hidden="true"] { display: none; }
+    .newswire-set { flex-wrap: wrap; }
+    .newswire-item { margin-bottom: 0.4rem; }
+  }
+
   .timeline {
     width: 100%;
     padding: 0.95rem 1.25rem;
@@ -2057,8 +2231,26 @@
       </aside>
     </div>
 
-    <!-- HERO FOOTER: TIME TRAVEL SCRUBBER -->
+    <!-- HERO FOOTER: NEWSWIRE + TIME TRAVEL SCRUBBER -->
     <div class="hero-foot">
+      <section class="newswire" id="newswire" aria-label="Live newswire headlines">
+        <div class="newswire-head">
+          <span class="newswire-kicker">
+            <span class="newswire-dot" aria-hidden="true"></span>
+            NEWSWIRE <span class="slash">//</span> LIVE
+          </span>
+          <span class="newswire-meta">
+            <span class="newswire-source" id="newsSource">BBC NEWS</span>
+            <span class="newswire-sync" id="newsSync">SYNC --:-- UTC</span>
+          </span>
+        </div>
+        <div class="newswire-tape" id="newsTape">
+          <div class="newswire-track" id="newsTrack">
+            <span class="newswire-loading">ACQUIRING WIRE FEED…</span>
+          </div>
+        </div>
+      </section>
+
       <div class="timeline">
         <div class="timeline-top">
           <span class="micro">TEMPORAL_SCRUBBER <span class="sep">//</span> <span id="scrubCityLabel">LONDON</span> 24H SOLAR VECTOR</span>
@@ -2308,6 +2500,9 @@
     modeText: document.getElementById("modeText"),
     liveBtn: document.getElementById("liveBtn"),
     installBtn: document.getElementById("installBtn"),
+    newsTrack: document.getElementById("newsTrack"),
+    newsSource: document.getElementById("newsSource"),
+    newsSync: document.getElementById("newsSync"),
     stepBackBtn: document.getElementById("stepBackBtn"),
     stepFwdBtn: document.getElementById("stepFwdBtn"),
     scrub: document.getElementById("scrub"),
@@ -2678,6 +2873,99 @@
     const a = dateKey(p);
     const b = dateKey(anchorParts);
     return a > b ? "TOMORROW" : a < b ? "YESTERDAY" : "TODAY";
+  }
+
+  function formatWireTime(date) {
+    return String(date.getUTCHours()).padStart(2, "0") + ":" + String(date.getUTCMinutes()).padStart(2, "0");
+  }
+
+  function buildNewsSet(items, hidden) {
+    const set = document.createElement("div");
+    set.className = "newswire-set";
+    if (hidden) set.setAttribute("aria-hidden", "true");
+
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      const link = document.createElement("a");
+      link.className = "newswire-item";
+      link.href = item.link || "https://www.bbc.com/news";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+
+      const tag = document.createElement("span");
+      tag.className = "newswire-tag";
+      tag.textContent = item.source || "WIRE";
+
+      const title = document.createElement("span");
+      title.className = "newswire-title";
+      title.textContent = item.title;
+
+      link.appendChild(tag);
+      link.appendChild(title);
+      set.appendChild(link);
+
+      const sep = document.createElement("span");
+      sep.className = "newswire-sep";
+      sep.setAttribute("aria-hidden", "true");
+      sep.textContent = "◆";
+      set.appendChild(sep);
+    }
+
+    return set;
+  }
+
+  function fitNewswireDuration() {
+    if (!els.newsTrack) return;
+    const half = els.newsTrack.scrollWidth / 2;
+    const duration = Math.max(28, Math.min(90, half / 68));
+    els.newsTrack.style.animationDuration = duration.toFixed(1) + "s";
+  }
+
+  function renderNewswire(data) {
+    if (!els.newsTrack) return;
+    const items = (data.items || []).filter(function (item) {
+      return item && item.title;
+    }).slice(0, 12);
+
+    if (!items.length) {
+      els.newsTrack.innerHTML = '<span class="newswire-loading">WIRE FEED EMPTY // AWAITING NEXT EDITION</span>';
+      return;
+    }
+
+    const provider = data.standby ? "WIRE STANDBY" : (data.provider || "BBC NEWS");
+    els.newsSource.textContent = provider.toUpperCase();
+
+    if (data.standby) {
+      els.newsSync.textContent = "AWAITING SYNC";
+    } else if (data.updated) {
+      const updated = new Date(data.updated);
+      if (!isNaN(updated.getTime())) {
+        const stale = Date.now() - updated.getTime() > 2 * 60 * 60 * 1000;
+        els.newsSync.textContent = (stale ? "LAST SYNC " : "SYNC ") + formatWireTime(updated) + " UTC";
+      }
+    }
+
+    els.newsTrack.innerHTML = "";
+    els.newsTrack.appendChild(buildNewsSet(items, false));
+    els.newsTrack.appendChild(buildNewsSet(items, true));
+    requestAnimationFrame(fitNewswireDuration);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(fitNewswireDuration).catch(function () {});
+    }
+  }
+
+  async function loadNewswire() {
+    if (!els.newsTrack) return;
+    try {
+      const response = await fetch("news.json", { cache: "no-store" });
+      if (!response.ok) throw new Error("news fetch failed");
+      const data = await response.json();
+      renderNewswire(data);
+    } catch (error) {
+      els.newsSource.textContent = "WIRE OFFLINE";
+      els.newsSync.textContent = "NO SYNC";
+      els.newsTrack.innerHTML = '<span class="newswire-loading">WIRE FEED UNAVAILABLE // CHECK CONNECTION</span>';
+    }
   }
 
   let use12h = false;
@@ -3218,6 +3506,7 @@
     });
   }
 
+  loadNewswire();
   setModeUI();
   syncReferenceLabels();
   render(new Date());

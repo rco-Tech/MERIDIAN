@@ -16,11 +16,14 @@ Meridian is a dependency-free web instrument. Pick any of nine clock nodes; the 
 - **Project telemetry HUD** — anchor azimuth, solar elevation, UTC reference, daylight progress, active observatories, and pinned phase delta.
 - **Pinned comparisons** — pin any observatory to plot its phase delta as a patina arc on the ring.
 - **Time-travel scrubber** — scrub or step through the selected city's 24-hour day.
+- **Newswire ticker** — an old-style dot-matrix headline feed (white headlines, red source tags) sourced from BBC World, Business, and Technology RSS.
 - **12H / 24H**, keyboard shortcuts, responsive layout, reduced-motion support, and accessible live announcements.
 - **PWA-installable** — install it from Edge or Chrome, pin it to the taskbar, or add it to a phone home screen. Works offline after the first visit.
 - **No frameworks, no build step, no runtime dependencies.** The instrument is a single `index.html`; PWA support adds a manifest, icons, and a service worker.
 
 ## Screenshots
+
+![Meridian newswire](assets/screenshots/meridian-newswire.png)
 
 | Global observatory matrix | Lively wallpaper mode |
 | --- | --- |
@@ -63,6 +66,24 @@ The installed app gets its own window, Start-menu/taskbar entry, and offline she
 
 The service worker caches the interface shell and the clock's assets. The clock itself is computed locally, so the installed app keeps working offline. Google Fonts are cached after the first successful load; without a network, the page falls back to system fonts.
 
+## Newswire
+
+The strip above the temporal scrubber is a zero-config newswire. It intentionally has no Settings panel yet: the source and cadence are fixed.
+
+- **Source:** BBC World, BBC Business, and BBC Technology RSS feeds.
+- **Refresh:** the GitHub Pages workflow fetches the feeds every 30 minutes and writes a fresh `news.json` into the deployed artifact.
+- **Display:** headline text is white in the **Doto** dot-matrix face; source tags and separators are signal red. The ticker pauses on hover.
+- **No API key, no CORS:** the fetch happens in GitHub Actions, not in the browser. Only headline, source, link, and timestamp are stored.
+- **Offline:** the service worker caches the last `news.json`, so the installed PWA keeps the previous edition when offline.
+
+To preview the live wire locally:
+
+```bash
+npm run news:fetch
+```
+
+Commit a placeholder `news.json`; the deployed artifact is refreshed by CI. Headlines are attributed and link to the original BBC articles. If you want additional providers or a user-selectable feed, that is when a Settings section would make sense.
+
 ## Project structure
 
 ```text
@@ -70,6 +91,8 @@ MERIDIAN/
 ├── index.html                       # Meridian web instrument (standalone)
 ├── 404.html                         # GitHub Pages not-found page
 ├── sw.js                            # Service worker / offline shell
+├── news.json                        # Placeholder edition; refreshed in CI
+├── scripts/fetch-news.mjs           # BBC RSS → news.json
 ├── assets/
 │   ├── favicon.svg                  # App icon / favicon
 │   ├── icons/                       # PWA icons (192, 512, maskable)
