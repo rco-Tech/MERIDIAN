@@ -80,6 +80,46 @@
   html {
     background: var(--bg);
     scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+
+  html.is-scrolling {
+    scrollbar-color: rgba(243, 238, 228, 0.3) transparent;
+  }
+
+  /* Minimal overlay-style scrollbar: hidden until hover or scroll */
+  html::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  html::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  html::-webkit-scrollbar-thumb {
+    min-height: 48px;
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-color: transparent;
+    background-clip: content-box;
+  }
+
+  html.is-scrolling::-webkit-scrollbar-thumb {
+    background-color: rgba(243, 238, 228, 0.3);
+  }
+
+  html::-webkit-scrollbar-thumb:hover {
+    background-color: var(--copper);
+  }
+
+  html::-webkit-scrollbar-thumb:active {
+    background-color: var(--copper-bright);
+  }
+
+  html::-webkit-scrollbar-corner {
+    background: transparent;
   }
 
   body {
@@ -3447,6 +3487,15 @@
       }
     }
   });
+
+  let scrollHintTimer = 0;
+  window.addEventListener("scroll", function () {
+    document.documentElement.classList.add("is-scrolling");
+    window.clearTimeout(scrollHintTimer);
+    scrollHintTimer = window.setTimeout(function () {
+      document.documentElement.classList.remove("is-scrolling");
+    }, 900);
+  }, { passive: true });
 
   let glowX = window.innerWidth / 2;
   let glowY = window.innerHeight * 0.35;
