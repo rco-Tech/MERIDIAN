@@ -71,7 +71,7 @@ The service worker caches the interface shell and the clock's assets. The clock 
 The strip above the temporal scrubber is a zero-config newswire. It intentionally has no Settings panel yet: the source and cadence are fixed.
 
 - **Source:** BBC World, BBC Business, and BBC Technology RSS on the top line; Romanian **DIGI24** on the second line.
-- **Refresh:** the GitHub Pages workflow fetches the feeds every 30 minutes and writes a fresh `news.json` into the deployed artifact.
+- **Refresh:** the GitHub Pages workflow fetches the feeds every **15 minutes**; an open page checks `news.json` every **5 minutes** and whenever the tab becomes visible. If the edition hasn’t changed, the ticker keeps running without resetting.
 - **Display:** two stacked canvas ticker rows; headline text is white in the solid **Chakra Petch** face, source tags are signal red. It scrolls continuously, including on hover, with a restrained horizontal afterimage trail to soften fast motion on TV panels.
 - **Speed control:** the **−** and **+** buttons beside the provider names change the speed by **5 px/s** at a time. Default is **200 px/s**; the maximum is **400 px/s**.
 - **No API key, no CORS:** the fetch happens in GitHub Actions, not in the browser. Only headline, source, link, and timestamp are stored.
