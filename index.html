@@ -2996,7 +2996,7 @@
     feeds: [],
     rows: [],
     speed: 200,
-    last: 0,
+    lastDraw: 0,
     raf: 0,
     hits: [],
     signature: "",
@@ -3084,24 +3084,34 @@
         const midY = rowHeight / 2;
         const tagY = Math.round(midY - tagHeight / 2);
 
-        c.font = sourceFont;
-        c.fillStyle = "rgba(217, 72, 60, 0.08)";
-        c.strokeStyle = "rgba(217, 72, 60, 0.42)";
-        c.lineWidth = 1;
-        if (c.roundRect) {
-          c.beginPath();
-          c.roundRect(1, tagY, tagWidth - 2, tagHeight, 2);
-          c.fill();
-          c.stroke();
-        } else {
-          c.fillRect(1, tagY, tagWidth - 2, tagHeight);
-        }
-        c.fillStyle = "#d9483c";
-        c.fillText(source, tagPadding, midY + 0.5);
+        const drawItem = function (offsetX, alpha) {
+          c.globalAlpha = alpha;
+          c.font = sourceFont;
+          c.fillStyle = "rgba(217, 72, 60, 0.08)";
+          c.strokeStyle = "rgba(217, 72, 60, 0.42)";
+          c.lineWidth = 1;
+          if (c.roundRect) {
+            c.beginPath();
+            c.roundRect(1 + offsetX, tagY, tagWidth - 2, tagHeight, 2);
+            c.fill();
+            c.stroke();
+          } else {
+            c.fillRect(1 + offsetX, tagY, tagWidth - 2, tagHeight);
+          }
+          c.fillStyle = "#d9483c";
+          c.fillText(source, tagPadding + offsetX, midY + 0.5);
 
-        c.font = titleFont;
-        c.fillStyle = "#f3eee4";
-        c.fillText(item.title, tagWidth + gap, midY + 1);
+          c.font = titleFont;
+          c.fillStyle = "#f3eee4";
+          c.fillText(item.title, tagWidth + gap + offsetX, midY + 1);
+        };
+
+        // Bake the motion trail into the cache; the ticker then draws each
+        // headline once per frame instead of three times.
+        drawItem(4, 0.12);
+        drawItem(8, 0.05);
+        drawItem(0, 1);
+        c.globalAlpha = 1;
 
         caches.push({
           canvas: cache,
@@ -3161,16 +3171,6 @@
         }
       }
 
-      // A restrained horizontal afterimage trail softens the leading edge at speed.
-      for (let i = 0; i < visible.length; i++) {
-        const entry = visible[i];
-        ctx.globalAlpha = 0.12;
-        ctx.drawImage(entry.item.canvas, entry.x + 4, rowY, entry.item.width, rowHeight);
-        ctx.globalAlpha = 0.05;
-        ctx.drawImage(entry.item.canvas, entry.x + 8, rowY, entry.item.width, rowHeight);
-      }
-      ctx.globalAlpha = 1;
-
       for (let i = 0; i < visible.length; i++) {
         const entry = visible[i];
         ctx.drawImage(entry.item.canvas, entry.x, rowY, entry.item.width, rowHeight);
@@ -3192,9 +3192,18 @@
   }
 
   function wireFrame(timestamp) {
-    if (!wire.last) wire.last = timestamp;
-    const delta = Math.min(0.05, (timestamp - wire.last) / 1000);
-    wire.last = timestamp;
+    if (!wire.lastDraw) wire.lastDraw = timestamp;
+    const sinceDraw = timestamp - wire.lastDraw;
+
+    // Cap the ticker at ~72 fps: every other refresh on a 144 Hz display,
+    // every frame on 60 Hz, and enough headroom to keep the clock timer smooth.
+    if (sinceDraw < 1000 / 72 - 1) {
+      wire.raf = requestAnimationFrame(wireFrame);
+      return;
+    }
+
+    const delta = Math.min(0.05, sinceDraw / 1000);
+    wire.lastDraw = timestamp;
     for (let i = 0; i < wire.rows.length; i++) {
       const row = wire.rows[i];
       row.offset += wire.speed * delta;
@@ -3206,7 +3215,7 @@
 
   function startWire(resetOffset) {
     if (wire.raf) cancelAnimationFrame(wire.raf);
-    wire.last = 0;
+    wire.lastDraw = performance.now();
     if (resetOffset !== false) {
       for (let i = 0; i < wire.rows.length; i++) wire.rows[i].offset = 0;
     }
@@ -3927,6 +3936,16 @@
     if (!document.hidden) loadNewswire();
   });
   window.addEventListener("online", loadNewswire);
+
+  function clockTick() {
+    const now = new Date();
+    if (mode === "live" && now.getSeconds() !== lastSecond) {
+      lastSecond = now.getSeconds();
+      render(now);
+    }
+    window.setTimeout(clockTick, 1000 - now.getMilliseconds() + 12);
+  }
+  window.setTimeout(clockTick, 0);
 
   loadNewswire();
   setModeUI();
