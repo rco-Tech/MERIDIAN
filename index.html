@@ -1334,15 +1334,20 @@
 
   .newswire-tape {
     position: relative;
-    display: flex;
-    align-items: center;
+    display: block;
     overflow: hidden;
-    min-height: 6.2rem;
-    padding: 0.45rem 0 0.4rem;
+    height: 6.2rem;
+    padding: 0;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
     mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
     scrollbar-width: none;
     -ms-overflow-style: none;
+  }
+
+  .newswire-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 
   .newswire-tape::-webkit-scrollbar { display: none; }
@@ -1411,7 +1416,11 @@
   }
 
   .newswire-loading {
-    padding: 0.35rem 0.9rem;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 0.9rem;
     font-family: var(--font-mono);
     font-size: 0.56rem;
     letter-spacing: 0.14em;
@@ -2140,7 +2149,7 @@
     .range-scale span:first-child { text-align: left; }
     .range-scale span:last-child { text-align: right; }
     .newswire-tape {
-      min-height: 7.2rem;
+      height: 7.2rem;
     }
     .newswire-item {
       font-size: 1.85rem;
@@ -2364,9 +2373,9 @@
           </span>
         </div>
         <div class="newswire-tape" id="newsTape">
-          <div class="newswire-track" id="newsTrack">
-            <span class="newswire-loading">ACQUIRING WIRE FEED…</span>
-          </div>
+          <canvas class="newswire-canvas" id="newsCanvas" aria-hidden="true"></canvas>
+          <span class="newswire-loading" id="newsLoading">ACQUIRING WIRE FEED…</span>
+          <div class="sr-only" id="newsAccessible"></div>
         </div>
       </section>
 
@@ -2619,7 +2628,9 @@
     modeText: document.getElementById("modeText"),
     liveBtn: document.getElementById("liveBtn"),
     installBtn: document.getElementById("installBtn"),
-    newsTrack: document.getElementById("newsTrack"),
+    newsCanvas: document.getElementById("newsCanvas"),
+    newsLoading: document.getElementById("newsLoading"),
+    newsAccessible: document.getElementById("newsAccessible"),
     newsSource: document.getElementById("newsSource"),
     newsSync: document.getElementById("newsSync"),
     stepBackBtn: document.getElementById("stepBackBtn"),
@@ -2998,56 +3009,183 @@
     return String(date.getUTCHours()).padStart(2, "0") + ":" + String(date.getUTCMinutes()).padStart(2, "0");
   }
 
-  function buildNewsSet(items, hidden) {
-    const set = document.createElement("div");
-    set.className = "newswire-set";
-    if (hidden) set.setAttribute("aria-hidden", "true");
+  const wire = {
+    canvas: null,
+    ctx: null,
+    width: 0,
+    height: 0,
+    dpr: 1,
+    items: [],
+    caches: [],
+    stripWidth: 0,
+    offset: 0,
+    speed: 34,
+    last: 0,
+    raf: 0,
+    hits: []
+  };
 
+  function buildAccessibleWire(items) {
+    if (!els.newsAccessible) return;
+    els.newsAccessible.innerHTML = "";
+    const list = document.createElement("ul");
     for (let i = 0; i < items.length; i++) {
       const item = items[i];
+      const li = document.createElement("li");
       const link = document.createElement("a");
-      link.className = "newswire-item";
       link.href = item.link || "https://www.bbc.com/news";
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-
-      const tag = document.createElement("span");
-      tag.className = "newswire-tag";
-      tag.textContent = item.source || "WIRE";
-
-      const title = document.createElement("span");
-      title.className = "newswire-title";
-      title.textContent = item.title;
-
-      link.appendChild(tag);
-      link.appendChild(title);
-      set.appendChild(link);
-
-      const sep = document.createElement("span");
-      sep.className = "newswire-sep";
-      sep.setAttribute("aria-hidden", "true");
-      sep.textContent = "◆";
-      set.appendChild(sep);
+      link.textContent = (item.source ? item.source + ": " : "") + item.title;
+      li.appendChild(link);
+      list.appendChild(li);
     }
-
-    return set;
+    els.newsAccessible.appendChild(list);
   }
 
-  function fitNewswireDuration() {
-    if (!els.newsTrack) return;
-    const half = els.newsTrack.scrollWidth / 2;
-    const duration = Math.max(28, Math.min(90, half / 68));
-    els.newsTrack.style.animationDuration = duration.toFixed(1) + "s";
+  function buildWireCaches(items) {
+    if (!els.newsCanvas) return false;
+    const canvas = els.newsCanvas;
+    const width = Math.round(canvas.clientWidth);
+    const height = Math.round(canvas.clientHeight);
+    if (width < 20 || height < 20) return false;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const fontSize = Math.max(40, Math.min(48, width * 0.045));
+    const tagSize = width < 720 ? 10 : 11;
+    const titleFont = '800 ' + fontSize.toFixed(1) + 'px "Doto", "Chakra Petch", monospace';
+    const sourceFont = '600 ' + tagSize + 'px "JetBrains Mono", ui-monospace, monospace';
+    const gap = 10;
+    const margin = 34;
+    const tagPadding = 6;
+    const tagHeight = tagSize + 8;
+    const measure = document.createElement("canvas").getContext("2d");
+    const caches = [];
+    let stripWidth = 0;
+
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      const source = (item.source || "WIRE").toUpperCase();
+
+      measure.font = sourceFont;
+      const tagWidth = Math.ceil(measure.measureText(source).width) + tagPadding * 2;
+      measure.font = titleFont;
+      const titleWidth = Math.ceil(measure.measureText(item.title).width);
+      const itemWidth = tagWidth + gap + titleWidth + margin;
+
+      const cache = document.createElement("canvas");
+      cache.width = Math.ceil(itemWidth * dpr);
+      cache.height = Math.ceil(height * dpr);
+      const c = cache.getContext("2d");
+      c.scale(dpr, dpr);
+      c.textBaseline = "middle";
+      const midY = height / 2;
+      const tagY = Math.round(midY - tagHeight / 2);
+
+      c.font = sourceFont;
+      c.fillStyle = "rgba(217, 72, 60, 0.08)";
+      c.strokeStyle = "rgba(217, 72, 60, 0.42)";
+      c.lineWidth = 1;
+      if (c.roundRect) {
+        c.beginPath();
+        c.roundRect(1, tagY, tagWidth - 2, tagHeight, 2);
+        c.fill();
+        c.stroke();
+      } else {
+        c.fillRect(1, tagY, tagWidth - 2, tagHeight);
+      }
+      c.fillStyle = "#d9483c";
+      c.fillText(source, tagPadding, midY + 0.5);
+
+      c.font = titleFont;
+      c.fillStyle = "#f3eee4";
+      c.fillText(item.title, tagWidth + gap, midY + 1);
+
+      caches.push({
+        canvas: cache,
+        width: itemWidth,
+        link: item.link || "https://www.bbc.com/news",
+        title: item.title
+      });
+      stripWidth += itemWidth;
+    }
+
+    if (!caches.length) return false;
+    wire.canvas = canvas;
+    wire.ctx = ctx;
+    wire.width = width;
+    wire.height = height;
+    wire.dpr = dpr;
+    wire.items = items;
+    wire.caches = caches;
+    wire.stripWidth = stripWidth;
+    wire.hits = [];
+    return true;
+  }
+
+  function drawWire() {
+    if (!wire.ctx || !wire.stripWidth) return;
+    const ctx = wire.ctx;
+    ctx.clearRect(0, 0, wire.width, wire.height);
+    wire.hits = [];
+
+    const passes = Math.ceil(wire.width / wire.stripWidth) + 2;
+    for (let pass = 0; pass < passes; pass++) {
+      let x = -wire.offset + pass * wire.stripWidth;
+      for (let i = 0; i < wire.caches.length; i++) {
+        const item = wire.caches[i];
+        if (x + item.width > 0 && x < wire.width) {
+          ctx.drawImage(item.canvas, x, 0, item.width, wire.height);
+          wire.hits.push({ x1: x, x2: x + item.width, link: item.link });
+        }
+        x += item.width;
+      }
+    }
+  }
+
+  function wireFrame(timestamp) {
+    if (!wire.last) wire.last = timestamp;
+    const delta = Math.min(0.05, (timestamp - wire.last) / 1000);
+    wire.last = timestamp;
+    wire.offset += wire.speed * delta;
+    if (wire.offset >= wire.stripWidth) wire.offset %= wire.stripWidth;
+    drawWire();
+    wire.raf = requestAnimationFrame(wireFrame);
+  }
+
+  function startWire(resetOffset) {
+    if (wire.raf) cancelAnimationFrame(wire.raf);
+    wire.last = 0;
+    if (resetOffset !== false) wire.offset = 0;
+    drawWire();
+    wire.raf = requestAnimationFrame(wireFrame);
+  }
+
+  function wireLinkAt(x, y) {
+    if (!wire.canvas) return null;
+    const rect = wire.canvas.getBoundingClientRect();
+    if (y < 0 || y > rect.height) return null;
+    for (let i = 0; i < wire.hits.length; i++) {
+      const hit = wire.hits[i];
+      if (x >= hit.x1 && x <= hit.x2) return hit.link;
+    }
+    return null;
   }
 
   function renderNewswire(data) {
-    if (!els.newsTrack) return;
+    if (!els.newsCanvas) return;
     const items = (data.items || []).filter(function (item) {
       return item && item.title;
     }).slice(0, 12);
 
     if (!items.length) {
-      els.newsTrack.innerHTML = '<span class="newswire-loading">WIRE FEED EMPTY // AWAITING NEXT EDITION</span>';
+      els.newsLoading.hidden = false;
+      els.newsLoading.textContent = "WIRE FEED EMPTY // AWAITING NEXT EDITION";
       return;
     }
 
@@ -3064,17 +3202,26 @@
       }
     }
 
-    els.newsTrack.innerHTML = "";
-    els.newsTrack.appendChild(buildNewsSet(items, false));
-    els.newsTrack.appendChild(buildNewsSet(items, true));
-    requestAnimationFrame(fitNewswireDuration);
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(fitNewswireDuration).catch(function () {});
+    buildAccessibleWire(items);
+    els.newsLoading.hidden = true;
+
+    let built = false;
+    const buildOnce = function () {
+      if (built) return;
+      built = true;
+      if (buildWireCaches(items)) startWire();
+    };
+
+    if (document.fonts && document.fonts.load) {
+      document.fonts.load('800 30px "Doto"').then(buildOnce).catch(buildOnce);
+      window.setTimeout(buildOnce, 900);
+    } else {
+      buildOnce();
     }
   }
 
   async function loadNewswire() {
-    if (!els.newsTrack) return;
+    if (!els.newsCanvas) return;
     try {
       const response = await fetch("news.json", { cache: "no-store" });
       if (!response.ok) throw new Error("news fetch failed");
@@ -3083,7 +3230,8 @@
     } catch (error) {
       els.newsSource.textContent = "WIRE OFFLINE";
       els.newsSync.textContent = "NO SYNC";
-      els.newsTrack.innerHTML = '<span class="newswire-loading">WIRE FEED UNAVAILABLE // CHECK CONNECTION</span>';
+      els.newsLoading.hidden = false;
+      els.newsLoading.textContent = "WIRE FEED UNAVAILABLE // CHECK CONNECTION";
     }
   }
 
@@ -3476,6 +3624,36 @@
 
   els.liveBtn.addEventListener("click", goLive);
   els.pinClose.addEventListener("click", releasePin);
+
+  if (els.newsCanvas) {
+    els.newsCanvas.addEventListener("click", function (event) {
+      const rect = els.newsCanvas.getBoundingClientRect();
+      const link = wireLinkAt(event.clientX - rect.left, event.clientY - rect.top);
+      if (link) window.open(link, "_blank", "noopener,noreferrer");
+    });
+
+    els.newsCanvas.addEventListener("mousemove", function (event) {
+      const rect = els.newsCanvas.getBoundingClientRect();
+      els.newsCanvas.style.cursor = wireLinkAt(event.clientX - rect.left, event.clientY - rect.top) ? "pointer" : "default";
+    });
+
+    els.newsCanvas.addEventListener("mouseleave", function () {
+      els.newsCanvas.style.cursor = "default";
+    });
+
+    let wireResizeTimer = 0;
+    window.addEventListener("resize", function () {
+      if (!wire.items.length) return;
+      window.clearTimeout(wireResizeTimer);
+      wireResizeTimer = window.setTimeout(function () {
+        const previousOffset = wire.offset;
+        if (buildWireCaches(wire.items)) {
+          wire.offset = wire.stripWidth ? previousOffset % wire.stripWidth : 0;
+          startWire(false);
+        }
+      }, 180);
+    }, { passive: true });
+  }
 
   let deferredInstallPrompt = null;
   if (els.installBtn) {
