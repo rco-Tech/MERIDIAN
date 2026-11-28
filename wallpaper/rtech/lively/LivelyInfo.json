@@ -1,0 +1,16 @@
+{
+  "AppVersion": "2.6.1.0",
+  "Title": "Meridian // Dot-Matrix World Chronometer",
+  "Thumbnail": null,
+  "Preview": null,
+  "Desc": "Live dot-matrix world clock with orbital ring, telemetry and selectable primary city.",
+  "Author": "rco-Tech",
+  "License": "MIT",
+  "Contact": "https://github.com/rco-Tech/MERIDIAN",
+  "Type": 1,
+  "FileName": "index.html",
+  "Arguments": null,
+  "IsAbsolutePath": false,
+  "Tags": ["clock", "meridian", "rtech", "telemetry"],
+  "Version": 1
+}

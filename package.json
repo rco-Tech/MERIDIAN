@@ -1,0 +1,17 @@
+{
+  "name": "meridian",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Meridian — a live dot-matrix world chronometer with an orbital reference ring and telemetry.",
+  "homepage": "https://rco-tech.github.io/MERIDIAN/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rco-Tech/MERIDIAN.git"
+  },
+  "license": "MIT",
+  "scripts": {
+    "wallpaper:svg": "node wallpaper/rtech/generate-rtech-wallpaper.mjs",
+    "wallpaper:studio": "node wallpaper/rtech/build-studio.mjs",
+    "wallpaper:build": "npm run wallpaper:svg && npm run wallpaper:studio"
+  }
+}

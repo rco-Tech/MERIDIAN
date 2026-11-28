@@ -1,0 +1,19 @@
+{
+  "name": "Meridian — World Chronometer",
+  "short_name": "Meridian",
+  "description": "A live dot-matrix world chronometer with an orbital reference ring, telemetry, and selectable primary city.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#030506",
+  "theme_color": "#040607",
+  "icons": [
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

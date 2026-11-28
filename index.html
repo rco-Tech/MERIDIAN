@@ -1,0 +1,3144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Meridian — Live World Chronometer</title>
+<meta name="description" content="A live technical world chronometer. Choose a primary city; everywhere else becomes an orbital delta.">
+<meta name="theme-color" content="#040607">
+<link rel="canonical" href="https://rco-tech.github.io/MERIDIAN/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="site.webmanifest">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Meridian">
+<meta property="og:title" content="Meridian — Live World Chronometer">
+<meta property="og:description" content="A live dot-matrix world chronometer with an orbital reference ring, telemetry, and a selectable primary city.">
+<meta property="og:url" content="https://rco-tech.github.io/MERIDIAN/">
+<meta property="og:image" content="https://rco-tech.github.io/MERIDIAN/assets/screenshots/meridian-hero.jpeg">
+<meta property="og:image:alt" content="Meridian dot-matrix world chronometer interface">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Meridian — Live World Chronometer">
+<meta name="twitter:description" content="A live dot-matrix world chronometer with an orbital reference ring, telemetry, and a selectable primary city.">
+<meta name="twitter:image" content="https://rco-tech.github.io/MERIDIAN/assets/screenshots/meridian-hero.jpeg">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Meridian",
+  "url": "https://rco-tech.github.io/MERIDIAN/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "description": "A live dot-matrix world chronometer with an orbital reference ring, telemetry, and a selectable primary city.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@300;400;500;600&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #030506;
+    --bg-elev: #070b0d;
+    --bg-panel: rgba(9, 14, 16, 0.78);
+    --ink: #f3eee4;
+    --ink-dim: #9da6a8;
+    --ink-faint: #5a6468;
+    --dot-off: rgba(243, 238, 228, 0.075);
+    --dot-off-card: rgba(243, 238, 228, 0.065);
+    --copper: #e39a67;
+    --copper-bright: #f7b585;
+    --copper-soft: #b8774b;
+    --copper-glow: rgba(227, 154, 103, 0.45);
+    --patina: #7fb3a6;
+    --patina-glow: rgba(127, 179, 166, 0.4);
+    --line: rgba(243, 238, 228, 0.13);
+    --line-soft: rgba(243, 238, 228, 0.06);
+    --line-strong: rgba(227, 154, 103, 0.38);
+    --font-display: "Orbitron", "Chakra Petch", sans-serif;
+    --font-tech: "Chakra Petch", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --ease: cubic-bezier(0.22, 0.61, 0.21, 1);
+    --pad: clamp(1.15rem, 3.5vw, 3.5rem);
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  html {
+    background: var(--bg);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    overflow-x: hidden;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-weight: 400;
+    background:
+      radial-gradient(1000px 800px at 82% -10%, rgba(127, 179, 166, 0.065), transparent 65%),
+      radial-gradient(900px 760px at 12% 105%, rgba(227, 154, 103, 0.065), transparent 65%),
+      linear-gradient(180deg, #040709 0%, #030506 45%, #020304 100%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Subtle architectural CAD background grid */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(243, 238, 228, 0.022) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(243, 238, 228, 0.022) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(circle at 50% 45%, black 30%, rgba(0,0,0,0.25) 85%, transparent 100%);
+  }
+
+  ::selection { background: var(--copper); color: #050708; }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    pointer-events: none;
+    opacity: 0.038;
+    mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 240px 240px;
+  }
+
+  .cursor-glow {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 0;
+    width: 70vmax;
+    height: 70vmax;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle, rgba(227, 154, 103, 0.075), rgba(227, 154, 103, 0) 60%);
+    transition: opacity 1.2s var(--ease);
+    will-change: transform;
+  }
+  .cursor-glow.on { opacity: 1; }
+
+  .sep { color: var(--ink-faint); margin: 0 0.55em; font-weight: 400; }
+
+  .micro {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    line-height: 1.7;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.6em;
+    padding: 0.18em 0.42em;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: rgba(243, 238, 228, 0.03);
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    letter-spacing: 0.06em;
+    color: var(--copper);
+  }
+
+  /* ==========================================================================
+     HEADER / TELEMETRY BAR
+     ========================================================================== */
+  .site-head {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    width: min(1480px, 100%);
+    margin: 0 auto;
+    padding: clamp(1rem, 2.2vw, 1.65rem) var(--pad) 0.85rem;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .wordmark-block {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: rgba(227, 154, 103, 0.06);
+    display: grid;
+    grid-template-columns: repeat(3, 4px);
+    grid-template-rows: repeat(3, 4px);
+    gap: 3px;
+    place-content: center;
+    box-shadow: inset 0 0 12px rgba(227, 154, 103, 0.12);
+  }
+  .brand-mark span {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--dot-off);
+  }
+  .brand-mark span.on {
+    background: var(--copper);
+    box-shadow: 0 0 6px var(--copper-glow);
+  }
+  .brand-mark span.hi {
+    background: var(--ink);
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+  }
+
+  .wordmark-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+  }
+
+  .wordmark {
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: flex-start;
+  }
+
+  .wordmark .deg {
+    color: var(--copper);
+    font-size: 0.75em;
+    line-height: 1;
+    margin-left: 0.1em;
+  }
+
+  .wordmark-sub {
+    font-family: var(--font-mono);
+    font-size: 0.52rem;
+    font-weight: 400;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .head-center {
+    display: flex;
+    align-items: center;
+    gap: 1.6rem;
+    padding: 0.42rem 1rem;
+    border: 1px solid var(--line-soft);
+    border-radius: 4px;
+    background: rgba(7, 11, 13, 0.65);
+    font-size: 0.56rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .head-center b {
+    color: var(--ink-dim);
+    font-weight: 500;
+  }
+  .head-center .val-copper {
+    color: var(--copper);
+  }
+
+  .head-right {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .fmt-switch {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: rgba(7, 11, 13, 0.75);
+  }
+
+  .fmt-switch button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    border-radius: 3px;
+    padding: 0.4rem 0.62rem;
+    font-family: var(--font-tech);
+    font-weight: 600;
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    cursor: pointer;
+    transition: color 0.25s var(--ease), background 0.25s var(--ease);
+  }
+
+  .fmt-switch button:hover { color: var(--ink-dim); }
+
+  .fmt-switch button[aria-pressed="true"] {
+    color: var(--ink);
+    background: rgba(227, 154, 103, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(227, 154, 103, 0.45);
+  }
+
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.48rem 0.82rem;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: rgba(7, 11, 13, 0.75);
+    font-family: var(--font-tech);
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    white-space: nowrap;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--copper);
+    flex: none;
+  }
+
+  .live-pill .dot { animation: pulse 2.2s infinite; }
+  .live-pill.is-paused { color: var(--copper); border-color: rgba(227, 154, 103, 0.45); }
+  .live-pill.is-paused .dot { animation: none; opacity: 0.85; }
+
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(227, 154, 103, 0.55); }
+    70% { box-shadow: 0 0 0 7px rgba(227, 154, 103, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(227, 154, 103, 0); }
+  }
+
+  /* ==========================================================================
+     HERO CHRONOMETER SECTION
+     ========================================================================== */
+  .hero {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(1rem, 2.2vh, 1.8rem);
+    min-height: calc(100svh - 72px);
+    width: min(1480px, 100%);
+    margin: 0 auto;
+    padding: clamp(0.8rem, 2vh, 1.6rem) var(--pad) clamp(1.2rem, 2.8vh, 2.2rem);
+  }
+
+  .hero-axis {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent, var(--line-soft) 12%, var(--line-soft) 88%, transparent);
+  }
+
+  .hero-stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: 230px 1fr 230px;
+    align-items: center;
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: clamp(390px, 60vh, 620px);
+  }
+
+  /* Left & Right Telemetry HUD Wings */
+  .telemetry-wing {
+    position: relative;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+  .telemetry-wing.right {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .telem-card {
+    position: relative;
+    padding: 0.7rem 0.9rem;
+    border-left: 2px solid rgba(227, 154, 103, 0.35);
+    background: linear-gradient(90deg, rgba(243, 238, 228, 0.025), transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    width: 100%;
+    cursor: help;
+    outline: none;
+  }
+  .telem-card:focus-visible {
+    box-shadow: 0 0 0 1px rgba(227, 154, 103, 0.5);
+  }
+  .telemetry-wing.right .telem-card {
+    border-left: 0;
+    border-right: 2px solid rgba(127, 179, 166, 0.38);
+    background: linear-gradient(-90deg, rgba(243, 238, 228, 0.025), transparent);
+  }
+
+  /* Telemetry explanation tooltips */
+  .telem-tip {
+    position: absolute;
+    top: 50%;
+    z-index: 45;
+    width: 252px;
+    padding: 0.68rem 0.8rem;
+    border: 1px solid rgba(227, 154, 103, 0.4);
+    border-radius: 5px;
+    background: rgba(4, 7, 9, 0.98);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.82);
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    font-weight: 400;
+    line-height: 1.7;
+    letter-spacing: 0.04em;
+    text-transform: none;
+    color: var(--ink-dim);
+    text-align: left;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-50%) translateX(-6px);
+    transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), visibility 0.2s;
+  }
+
+  .telem-tip b {
+    color: var(--ink);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .telem-tip::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    background: rgba(4, 7, 9, 0.98);
+    border: inherit;
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  .telemetry-wing.left .telem-tip {
+    left: calc(100% + 12px);
+  }
+
+  .telemetry-wing.left .telem-tip::before {
+    left: -4px;
+    border-width: 0 0 1px 1px;
+  }
+
+  .telemetry-wing.right .telem-tip {
+    right: calc(100% + 12px);
+    transform: translateY(-50%) translateX(6px);
+  }
+
+  .telemetry-wing.right .telem-tip::before {
+    right: -4px;
+    border-width: 1px 1px 0 0;
+  }
+
+  .telem-card:hover .telem-tip,
+  .telem-card:focus-visible .telem-tip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(-50%) translateX(0);
+  }
+
+  .telem-card:hover {
+    border-left-color: var(--copper);
+  }
+  .telemetry-wing.right .telem-card:hover {
+    border-right-color: var(--patina);
+  }
+
+  .telem-label {
+    font-family: var(--font-mono);
+    font-size: 0.52rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .telem-value {
+    font-family: var(--font-tech);
+    font-size: 0.96rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .telem-value .unit {
+    font-size: 0.72em;
+    color: var(--copper);
+    margin-left: 0.25em;
+  }
+  .telemetry-wing.right .telem-value .unit {
+    color: var(--patina);
+  }
+
+  .telem-bar {
+    width: 100%;
+    height: 3px;
+    background: rgba(243, 238, 228, 0.08);
+    margin-top: 0.2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .telem-bar-fill {
+    height: 100%;
+    background: var(--copper);
+    width: 50%;
+    transition: width 0.4s var(--ease);
+  }
+  .telemetry-wing.right .telem-bar-fill {
+    background: var(--patina);
+  }
+
+  /* Center Chronometer Ring & Dot-Matrix Clock */
+  .hero-center {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: clamp(340px, 55vmin, 590px);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .hero-ring svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .ring-outer-frame {
+    fill: none;
+    stroke: rgba(243, 238, 228, 0.07);
+    stroke-width: 1;
+  }
+
+  .ring-base {
+    fill: none;
+    stroke: rgba(243, 238, 228, 0.11);
+    stroke-width: 1.2;
+  }
+
+  .ring-ghost {
+    fill: none;
+    stroke: rgba(243, 238, 228, 0.15);
+    stroke-width: 1;
+    stroke-dasharray: 2 10;
+    transform-origin: 400px 400px;
+    animation: spin 160s linear infinite;
+  }
+
+  .ring-ghost-inner {
+    fill: none;
+    stroke: rgba(127, 179, 166, 0.12);
+    stroke-width: 1;
+    stroke-dasharray: 12 18 3 18;
+    transform-origin: 400px 400px;
+    animation: spin 110s linear infinite reverse;
+  }
+
+  #ringTicks line { stroke: rgba(243, 238, 228, 0.16); stroke-width: 1; }
+  #ringTicks line.major { stroke: rgba(243, 238, 228, 0.34); stroke-width: 1.3; }
+  #ringTicks line.cardinal { stroke: var(--copper); stroke-width: 1.8; opacity: 0.85; }
+
+  .ring-cardinal-lbl {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    fill: rgba(243, 238, 228, 0.38);
+  }
+
+  /* 60-second inner LED dot ring */
+  #ringSecDots circle {
+    fill: rgba(243, 238, 228, 0.08);
+    transition: fill 0.2s ease, r 0.2s ease;
+  }
+  #ringSecDots circle.passed {
+    fill: rgba(227, 154, 103, 0.48);
+  }
+  #ringSecDots circle.active {
+    fill: #ffffff;
+    filter: drop-shadow(0 0 6px var(--copper));
+  }
+
+  .ring-arc {
+    fill: none;
+    stroke: var(--copper);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: 400px 400px;
+    filter: drop-shadow(0 0 8px rgba(227, 154, 103, 0.45));
+  }
+
+  /* Pinned City Delta Arc & Marker on Ring */
+  .ring-pin-arc {
+    fill: none;
+    stroke: var(--patina);
+    stroke-width: 2.2;
+    stroke-dasharray: 4 4;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 8px var(--patina-glow));
+    opacity: 0;
+    transition: opacity 0.35s var(--ease);
+  }
+  .ring-pin-arc.on { opacity: 0.9; }
+
+  .ring-head { fill: var(--ink); stroke: var(--copper); stroke-width: 2; }
+  .ring-head-halo { fill: var(--copper); opacity: 0.2; }
+  .ring-head-reticle { fill: none; stroke: var(--copper); stroke-width: 1; opacity: 0.65; }
+
+  .ring-pin-node {
+    opacity: 0;
+    transition: opacity 0.35s var(--ease);
+  }
+  .ring-pin-node.on { opacity: 1; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hero-copy {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.5rem 2rem;
+    border-radius: 16px;
+    background: radial-gradient(circle, rgba(3, 5, 6, 0.88) 35%, rgba(3, 5, 6, 0.45) 75%, transparent 100%);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    margin: 0 0 1.1rem;
+    padding: 0.34rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: rgba(9, 14, 16, 0.72);
+    font-family: var(--font-tech);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+
+  .eyebrow .pulse {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--copper);
+    box-shadow: 0 0 10px var(--copper-glow);
+    flex: none;
+  }
+
+  .eyebrow .slash { color: var(--copper); }
+
+  /* ==========================================================================
+     DOT-MATRIX CHRONOMETER CLOCK DISPLAY (And Numeric Fallback Mode)
+     ========================================================================== */
+  .clock-shell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .dot-clock-wrap {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: clamp(0.65rem, 1.6vw, 1.4rem);
+    padding: 0.85rem 1.25rem;
+    border: 1px solid rgba(243, 238, 228, 0.11);
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgba(10, 15, 18, 0.88), rgba(4, 7, 9, 0.92));
+    box-shadow:
+      0 20px 60px rgba(0, 0, 0, 0.75),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    position: relative;
+  }
+
+  /* Technical corner bracket ticks on the clock chassis */
+  .dot-clock-wrap::before,
+  .dot-clock-wrap::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: var(--copper);
+    border-style: solid;
+    pointer-events: none;
+    opacity: 0.75;
+  }
+  .dot-clock-wrap::before {
+    top: -1px;
+    left: -1px;
+    border-width: 2px 0 0 2px;
+    border-top-left-radius: 4px;
+  }
+  .dot-clock-wrap::after {
+    bottom: -1px;
+    right: -1px;
+    border-width: 0 2px 2px 0;
+    border-bottom-right-radius: 4px;
+  }
+
+  .dot-hm-svg {
+    display: block;
+    width: clamp(250px, 34vw, 455px);
+    height: auto;
+    overflow: visible;
+  }
+
+  .dot-sec-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.45rem;
+    padding-left: 0.75rem;
+    border-left: 1px solid var(--line-soft);
+  }
+
+  .dot-sec-svg {
+    display: block;
+    width: clamp(58px, 7.6vw, 102px);
+    height: auto;
+    overflow: visible;
+  }
+
+  .sec-telem-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.16em;
+    color: var(--ink-faint);
+  }
+
+  .ms-readout {
+    color: var(--copper);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ampm-badge {
+    padding: 0.14rem 0.38rem;
+    border: 1px solid rgba(227, 154, 103, 0.4);
+    border-radius: 3px;
+    background: rgba(227, 154, 103, 0.1);
+    color: var(--copper);
+    font-family: var(--font-tech);
+    font-size: 0.56rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+  }
+
+  /* Sub-second 10-LED micro pulse bar inside seconds module */
+  .subsec-dots {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 3px;
+    width: 100%;
+  }
+  .subsec-dots span {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--dot-off);
+    transition: background 0.06s linear;
+  }
+  .subsec-dots span.on {
+    background: var(--copper);
+    box-shadow: 0 0 6px var(--copper-glow);
+  }
+
+  /* SVG Dot-Matrix LED cell styling */
+  .led-cell {
+    fill: var(--dot-off);
+    transition: fill 0.14s ease;
+  }
+  .led-cell.on {
+    fill: var(--ink);
+    filter: drop-shadow(0 0 5px rgba(243, 238, 228, 0.65)) drop-shadow(0 0 11px rgba(227, 154, 103, 0.32));
+  }
+  .led-cell-sec {
+    fill: var(--dot-off);
+    transition: fill 0.12s ease;
+  }
+  .led-cell-sec.on {
+    fill: var(--copper-bright);
+    filter: drop-shadow(0 0 5px rgba(227, 154, 103, 0.75));
+  }
+  .led-colon {
+    fill: var(--dot-off);
+    transition: fill 0.2s ease;
+  }
+  .led-colon.on {
+    fill: var(--copper);
+    filter: drop-shadow(0 0 6px var(--copper-glow));
+  }
+
+  /* ==========================================================================
+     CLOCK NODE SELECTOR
+     ========================================================================== */
+  .city-select {
+    position: relative;
+    z-index: 30;
+  }
+
+  .city-select-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-width: 208px;
+    padding: 0.4rem 0.55rem 0.4rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: rgba(7, 11, 13, 0.75);
+    color: var(--ink);
+    cursor: pointer;
+    transition: border-color 0.25s var(--ease), background 0.25s var(--ease);
+  }
+
+  .city-select-btn:hover,
+  .city-select-btn[aria-expanded="true"] {
+    border-color: rgba(227, 154, 103, 0.5);
+    background: rgba(17, 15, 13, 0.94);
+  }
+
+  .city-select-btn:focus-visible {
+    outline: 1px solid var(--copper);
+    outline-offset: 3px;
+  }
+
+  .city-select-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.14rem;
+    line-height: 1;
+  }
+
+  .city-select-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.46rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .city-select-value {
+    font-family: var(--font-tech);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .city-select-value b {
+    color: var(--copper);
+    font-weight: 600;
+    margin-right: 0.45em;
+  }
+
+  .city-select-caret {
+    margin-left: auto;
+    width: 10px;
+    height: 10px;
+    flex: none;
+    color: var(--copper);
+    transition: transform 0.25s var(--ease);
+  }
+
+  .city-select-btn[aria-expanded="true"] .city-select-caret {
+    transform: rotate(180deg);
+  }
+
+  .city-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    width: 306px;
+    max-height: min(430px, calc(100vh - 150px));
+    overflow-y: auto;
+    padding: 0.45rem;
+    border: 1px solid rgba(227, 154, 103, 0.35);
+    border-radius: 6px;
+    background: rgba(5, 8, 10, 0.98);
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(14px);
+  }
+
+  .city-option {
+    appearance: none;
+    display: grid;
+    grid-template-columns: 42px 1fr auto;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.55rem 0.6rem;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--ink-dim);
+    font-family: var(--font-mono);
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.18s var(--ease), color 0.18s var(--ease), border-color 0.18s var(--ease);
+  }
+
+  .city-option:hover,
+  .city-option:focus-visible {
+    border-color: var(--line);
+    background: rgba(243, 238, 228, 0.06);
+    color: var(--ink);
+    outline: none;
+  }
+
+  .city-option[aria-selected="true"] {
+    border-color: rgba(227, 154, 103, 0.4);
+    background: rgba(227, 154, 103, 0.1);
+    color: var(--ink);
+  }
+
+  .city-option .opt-code {
+    font-family: var(--font-tech);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--copper);
+  }
+
+  .city-option[aria-selected="true"] .opt-code {
+    color: var(--copper-bright);
+  }
+
+  .city-option .opt-name {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-family: var(--font-tech);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: inherit;
+  }
+
+  .city-option .opt-country {
+    font-family: var(--font-mono);
+    font-size: 0.46rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+  }
+
+  .city-option .opt-zone {
+    font-size: 0.52rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    white-space: nowrap;
+  }
+
+  .city-option[aria-selected="true"] .opt-zone {
+    color: var(--copper);
+  }
+
+  .hero-date {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+    margin: 1rem 0 0;
+    font-family: var(--font-tech);
+    font-size: clamp(0.7rem, 1vw, 0.84rem);
+    font-weight: 600;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+
+  .hero-date .offset {
+    color: var(--copper);
+    padding: 0.1rem 0.45rem;
+    border: 1px solid rgba(227, 154, 103, 0.35);
+    border-radius: 3px;
+    background: rgba(227, 154, 103, 0.08);
+    margin-left: 0.3rem;
+  }
+
+  .hero-coords {
+    margin: 0.55rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  /* Quick-Pin Observatory Selector Bar in Hero */
+  .quick-pin-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.38rem;
+    margin-top: 0.95rem;
+  }
+  .quick-pin-lbl {
+    font-size: 0.52rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-right: 0.35rem;
+  }
+  .qp-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: rgba(9, 14, 16, 0.65);
+    color: var(--ink-dim);
+    font-family: var(--font-tech);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    padding: 0.26rem 0.55rem;
+    cursor: pointer;
+    transition: all 0.22s var(--ease);
+  }
+  .qp-btn:hover {
+    border-color: var(--patina);
+    color: var(--ink);
+    background: rgba(127, 179, 166, 0.1);
+  }
+  .qp-btn[aria-pressed="true"] {
+    border-color: var(--patina);
+    color: #040708;
+    background: var(--patina);
+    box-shadow: 0 0 12px var(--patina-glow);
+  }
+
+  .qp-btn.is-primary {
+    border-color: rgba(227, 154, 103, 0.55);
+    color: var(--copper);
+    background: rgba(227, 154, 103, 0.08);
+  }
+
+  .pin-readout {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: min(92vw, 760px);
+    margin-top: 0.85rem;
+    padding: 0.5rem 0.65rem 0.5rem 0.95rem;
+    border: 1px solid rgba(127, 179, 166, 0.45);
+    border-radius: 6px;
+    background: rgba(127, 179, 166, 0.08);
+    font-size: 0.6rem;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+
+  .pin-mark {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--patina);
+    box-shadow: 0 0 10px var(--patina-glow);
+    flex: none;
+  }
+
+  .pin-text { line-height: 1.5; }
+  .pin-text b { color: var(--ink); font-family: var(--font-tech); font-weight: 600; letter-spacing: 0.16em; }
+  .pin-vs { color: var(--patina); }
+
+  .pin-close {
+    appearance: none;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(127, 179, 166, 0.4);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--patina);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.25s var(--ease), color 0.25s var(--ease);
+  }
+  .pin-close:hover { background: rgba(127, 179, 166, 0.2); color: var(--ink); }
+
+  /* ==========================================================================
+     HERO FOOTER / TIME-TRAVEL CHRONO SCRUBBER
+     ========================================================================== */
+  .hero-foot {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.1rem;
+    width: min(1180px, 100%);
+    padding-top: 0.5rem;
+  }
+
+  .timeline {
+    width: 100%;
+    padding: 0.95rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: rgba(7, 11, 13, 0.78);
+    backdrop-filter: blur(8px);
+  }
+
+  .timeline-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.65rem;
+    flex-wrap: wrap;
+  }
+
+  .timeline-state {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .step-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: rgba(243, 238, 228, 0.03);
+    color: var(--ink-dim);
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.1em;
+    padding: 0.32rem 0.55rem;
+    cursor: pointer;
+    transition: all 0.2s var(--ease);
+  }
+  .step-btn:hover {
+    border-color: var(--copper);
+    color: var(--ink);
+    background: rgba(227, 154, 103, 0.1);
+  }
+
+  .mode-readout {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-tech);
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+
+  .mode-readout .dot { animation: pulse 2.4s infinite; }
+  .mode-readout.is-paused { color: var(--copper); }
+  .mode-readout.is-paused .dot { animation: none; opacity: 0.85; }
+
+  .live-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.34rem 0.65rem;
+    border: 1px solid rgba(227, 154, 103, 0.45);
+    border-radius: 4px;
+    background: rgba(227, 154, 103, 0.1);
+    font-family: var(--font-tech);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.25s var(--ease);
+  }
+  .live-btn:hover { border-color: var(--copper); background: rgba(227, 154, 103, 0.22); }
+  .live-btn:disabled { display: none; }
+
+  .timeline input[type="range"] {
+    --fill: 0%;
+    appearance: none;
+    -webkit-appearance: none;
+    display: block;
+    width: 100%;
+    height: 24px;
+    margin: 0;
+    background: transparent;
+    cursor: ew-resize;
+  }
+
+  .timeline input[type="range"]::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--copper) 0%, var(--copper) var(--fill), rgba(243, 238, 228, 0.14) var(--fill), rgba(243, 238, 228, 0.14) 100%);
+  }
+
+  .timeline input[type="range"]::-moz-range-track {
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--copper) 0%, var(--copper) var(--fill), rgba(243, 238, 228, 0.14) var(--fill), rgba(243, 238, 228, 0.14) 100%);
+  }
+
+  .timeline input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -6.5px;
+    border: 2px solid var(--copper);
+    border-radius: 3px;
+    transform: rotate(45deg);
+    background: var(--bg);
+    box-shadow: 0 0 14px rgba(227, 154, 103, 0.55);
+    transition: transform 0.25s var(--ease), background 0.25s var(--ease);
+  }
+
+  .timeline input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--copper);
+    border-radius: 3px;
+    background: var(--bg);
+    box-shadow: 0 0 14px rgba(227, 154, 103, 0.55);
+  }
+
+  .timeline input[type="range"]:hover::-webkit-slider-thumb {
+    transform: rotate(45deg) scale(1.18);
+    background: var(--copper);
+  }
+
+  .range-scale {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.54rem;
+    letter-spacing: 0.14em;
+    color: var(--ink-faint);
+  }
+  .range-scale span.solar-tag {
+    color: var(--ink-dim);
+  }
+
+  .scroll-cue {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.25rem 0.6rem;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-tech);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    cursor: pointer;
+    transition: color 0.3s var(--ease);
+  }
+
+  .cue-line {
+    display: block;
+    width: 48px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--copper), transparent);
+    transition: width 0.4s var(--ease);
+  }
+
+  .scroll-cue:hover { color: var(--copper); }
+  .scroll-cue:hover .cue-line { width: 76px; }
+
+  /* ==========================================================================
+     SECTION 02 // GLOBAL OBSERVATORY MATRIX (8 WORLD CITIES)
+     ========================================================================== */
+  .world {
+    position: relative;
+    z-index: 2;
+    width: min(1480px, 100%);
+    margin: 0 auto;
+    padding: clamp(3rem, 7vh, 5.5rem) var(--pad) clamp(2.5rem, 6vh, 4.5rem);
+  }
+
+  .world-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-bottom: 1.8rem;
+    margin-bottom: 2.2rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .world-kicker {
+    margin-bottom: 0.7rem;
+    color: var(--copper);
+  }
+
+  .world-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .world-title .period { color: var(--copper); }
+
+  .world-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+    text-align: right;
+    font-size: 0.58rem;
+    line-height: 1.7;
+    white-space: nowrap;
+  }
+
+  .world-meta #utcNow {
+    color: var(--copper);
+    font-weight: 500;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+    padding-bottom: 1.8rem;
+  }
+
+  .card-wrap {
+    position: relative;
+  }
+
+  .card {
+    appearance: none;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    width: 100%;
+    height: 100%;
+    padding: 1.25rem 1.3rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg-panel);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.3s var(--ease), border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+    overflow: hidden;
+  }
+
+  /* Corner technical fiducial on each observatory card */
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--copper), transparent 75%);
+    opacity: 0.35;
+    transition: opacity 0.3s var(--ease);
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(227, 154, 103, 0.45);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  }
+  .card:hover::before { opacity: 1; }
+
+  .card.is-pinned {
+    border-color: var(--patina);
+    box-shadow: 0 0 24px rgba(127, 179, 166, 0.18), inset 0 0 0 1px rgba(127, 179, 166, 0.3);
+  }
+  .card.is-pinned::before {
+    background: linear-gradient(90deg, var(--patina), transparent 85%);
+    opacity: 1;
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .card-code-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .card-idx {
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    color: var(--copper);
+    padding: 0.14rem 0.4rem;
+    border: 1px solid rgba(227, 154, 103, 0.3);
+    border-radius: 3px;
+    background: rgba(227, 154, 103, 0.07);
+  }
+  .card.is-pinned .card-idx {
+    color: var(--patina);
+    border-color: rgba(127, 179, 166, 0.45);
+    background: rgba(127, 179, 166, 0.1);
+  }
+
+  .card-coords {
+    font-size: 0.5rem;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+  }
+
+  .card-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.52rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--copper);
+  }
+  .card-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+  .card-icon .moon { display: none; }
+  .card.is-night .card-icon { color: var(--patina); }
+  .card.is-night .card-icon .sun { display: none; }
+  .card.is-night .card-icon .moon { display: block; }
+
+  .card-city-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .card-city {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-family: var(--font-tech);
+    font-size: clamp(1.25rem, 1.6vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .card-country {
+    font-family: var(--font-mono);
+    font-size: 0.52rem;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  /* Dot-Matrix Mini Clock inside each City Card */
+  .card-clock-box {
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--line-soft);
+    border-radius: 5px;
+    background: rgba(3, 5, 7, 0.75);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .card-dot-svg {
+    display: block;
+    width: 148px;
+    height: auto;
+  }
+  .card-led {
+    fill: var(--dot-off-card);
+  }
+  .card-led.on {
+    fill: var(--ink);
+    filter: drop-shadow(0 0 3px rgba(243, 238, 228, 0.45));
+  }
+  .card.is-pinned .card-led.on {
+    fill: #ffffff;
+    filter: drop-shadow(0 0 4px var(--patina-glow));
+  }
+
+  /* Primary clock node emphasis */
+  .card.is-primary {
+    border-color: rgba(243, 238, 228, 0.45);
+    box-shadow: inset 0 0 0 1px rgba(243, 238, 228, 0.14), 0 0 22px rgba(243, 238, 228, 0.06);
+  }
+
+  .card.is-primary::before {
+    background: linear-gradient(90deg, var(--ink), transparent 85%);
+    opacity: 1;
+  }
+
+  .card.is-primary .card-idx {
+    color: var(--ink);
+    border-color: rgba(243, 238, 228, 0.35);
+    background: rgba(243, 238, 228, 0.08);
+  }
+
+  .card.is-primary .card-delta {
+    color: var(--copper);
+    border-color: rgba(227, 154, 103, 0.5);
+    background: rgba(227, 154, 103, 0.08);
+  }
+
+  .card-sec-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.15rem;
+    font-family: var(--font-mono);
+  }
+  .card-sec {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--copper);
+    font-variant-numeric: tabular-nums;
+  }
+  .card.is-pinned .card-sec {
+    color: var(--patina);
+  }
+  .card-ampm {
+    font-size: 0.52rem;
+    letter-spacing: 0.14em;
+    color: var(--ink-faint);
+  }
+
+  /* 24-Hour Local Daylight Dot Bar on each Card */
+  .card-daybar {
+    display: grid;
+    grid-template-columns: repeat(24, 1fr);
+    gap: 2px;
+    padding-top: 0.15rem;
+  }
+  .card-daybar span {
+    height: 3px;
+    border-radius: 1px;
+    background: rgba(243, 238, 228, 0.08);
+  }
+  .card-daybar span.day-hr {
+    background: rgba(227, 154, 103, 0.24);
+  }
+  .card-daybar span.now-hr {
+    background: var(--ink);
+    box-shadow: 0 0 6px #ffffff;
+    height: 5px;
+    transform: translateY(-1px);
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-top: auto;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .card-day {
+    font-size: 0.54rem;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    white-space: nowrap;
+  }
+  .card-day.is-shift { color: var(--copper); }
+
+  .card-delta {
+    flex: none;
+    padding: 0.22rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font-family: var(--font-tech);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--ink-dim);
+    white-space: nowrap;
+  }
+
+  .card.is-pinned .card-delta {
+    color: #040708;
+    border-color: var(--patina);
+    background: var(--patina);
+  }
+
+  .grid-note {
+    text-align: right;
+    color: var(--ink-faint);
+  }
+
+  /* ==========================================================================
+     FOOTER
+     ========================================================================== */
+  .site-foot {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 1.8rem;
+    padding: clamp(2rem, 4vw, 3.2rem) var(--pad) 2.2rem;
+    border-top: 1px solid var(--line);
+    width: min(1480px, 100%);
+    margin: 0 auto;
+  }
+
+  .foot-line {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.6vw, 2.2rem);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+
+  .foot-line em {
+    color: var(--copper);
+    font-style: normal;
+  }
+
+  .foot-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .foot-keys {
+    display: flex;
+    align-items: center;
+    gap: 1.6rem;
+    flex-wrap: wrap;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .foot-keys > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .foot-drag { margin-left: auto; color: var(--ink-faint); }
+
+  /* ==========================================================================
+     RESPONSIVE BREAKPOINTS
+     ========================================================================== */
+  @media (max-width: 1200px) {
+    .hero-stage {
+      grid-template-columns: 1fr;
+    }
+    .telemetry-wing {
+      display: none;
+    }
+    .head-center {
+      display: none;
+    }
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .site-head {
+      flex-wrap: wrap;
+    }
+    .head-right {
+      flex: 1 1 100%;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
+    .city-select {
+      flex: 1 1 100%;
+    }
+    .city-select-btn {
+      width: 100%;
+      min-width: 0;
+    }
+    .city-menu {
+      left: 0;
+      right: auto;
+      width: 100%;
+    }
+    .hero-ring {
+      width: 90vw;
+    }
+    .dot-clock-wrap {
+      flex-direction: column;
+      align-items: center;
+      padding: 0.75rem 0.9rem;
+    }
+    .dot-sec-col {
+      border-left: 0;
+      border-top: 1px solid var(--line-soft);
+      padding-left: 0;
+      padding-top: 0.5rem;
+      flex-direction: row;
+      align-items: center;
+      width: 100%;
+    }
+    .world-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .world-meta {
+      align-items: flex-start;
+      text-align: left;
+    }
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .foot-drag {
+      margin-left: 0;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<span class="sr-only" id="announcer" aria-live="polite"></span>
+
+<header class="site-head">
+  <div class="wordmark-block">
+    <div class="brand-mark" aria-hidden="true">
+      <span class="on"></span><span></span><span class="on"></span>
+      <span></span><span class="hi"></span><span></span>
+      <span class="on"></span><span></span><span class="on"></span>
+    </div>
+    <div class="wordmark-text">
+      <a class="wordmark" href="./" aria-label="Meridian — precision world chronometer">MERIDIAN<span class="deg">°</span></a>
+      <span class="wordmark-sub">ORBITAL CHRONOMETER // PRIME_00</span>
+    </div>
+  </div>
+
+  <div class="head-center" aria-hidden="true">
+    <span>REF_NODE: <b id="headRefNode">LDN_51.5074°N</b></span>
+    <span>EPOCH: <b id="headEpoch">0000000000</b></span>
+    <span>SOLAR_CYCLE: <b class="val-copper" id="headDayPct">00.0%</b></span>
+  </div>
+
+  <div class="head-right">
+    <div class="city-select" id="citySelect">
+      <button type="button" class="city-select-btn" id="citySelectBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="cityMenu">
+        <span class="city-select-meta">
+          <span class="city-select-kicker">CLOCK_NODE</span>
+          <span class="city-select-value"><b id="citySelectCode">LDN</b><span id="citySelectName">LONDON</span></span>
+        </span>
+        <svg class="city-select-caret" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4.5 6 8.5 10 4.5"/></svg>
+      </button>
+      <div class="city-menu" id="cityMenu" role="listbox" aria-label="Select the primary clock city" hidden></div>
+    </div>
+    <div class="fmt-switch" role="group" aria-label="Hour format">
+      <button type="button" data-fmt="24" aria-pressed="true">24H</button>
+      <button type="button" data-fmt="12" aria-pressed="false">12H</button>
+    </div>
+    <div class="live-pill" id="livePill">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="liveText">LIVE · LDN</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="pageHeading">
+    <div class="hero-axis" aria-hidden="true"></div>
+    <h1 id="pageHeading" class="sr-only">World time, anchored to your selected clock city</h1>
+
+    <div class="hero-stage">
+      <!-- LEFT TELEMETRY HUD WING -->
+      <aside class="telemetry-wing left">
+        <div class="telem-card" tabindex="0">
+          <span class="telem-label">01 // ANCHOR_AZIMUTH</span>
+          <span class="telem-value" id="telemAzimuth">000.00<span class="unit">DEG</span></span>
+          <div class="telem-bar"><div class="telem-bar-fill" id="telemAzimuthBar"></div></div>
+          <span class="telem-tip" role="tooltip"><b>Anchor azimuth</b><br>The selected clock city's position through its 24-hour solar cycle, expressed as an angle: 0° at local midnight, 90° at dawn, 180° at solar noon, 270° at dusk.</span>
+        </div>
+        <div class="telem-card" tabindex="0">
+          <span class="telem-label">02 // SOLAR_ELEVATION</span>
+          <span class="telem-value" id="telemSolar">+00.0<span class="unit">ALT°</span></span>
+          <span class="telem-tip" role="tooltip"><b>Solar elevation</b><br>Approximate altitude of the sun above the local horizon for the selected node. Negative values mean the sun is below the horizon, so that city is in night.</span>
+        </div>
+        <div class="telem-card" tabindex="0">
+          <span class="telem-label">03 // UTC_REFERENCE</span>
+          <span class="telem-value" id="telemUtc">--:--:--<span class="unit">Z</span></span>
+          <span class="telem-tip" role="tooltip"><b>UTC reference</b><br>Coordinated Universal Time: the absolute time standard from which every city clock, offset and phase delta is derived.</span>
+        </div>
+      </aside>
+
+      <!-- CENTER ASTROLABE RING & DOT-MATRIX CLOCK -->
+      <div class="hero-center">
+        <div class="hero-ring" aria-hidden="true">
+          <svg viewBox="0 0 800 800">
+            <!-- Corner CAD Calibration Crosshairs -->
+            <path d="M 70,82 L 94,82 M 82,70 L 82,94" stroke="rgba(243,238,228,0.22)" stroke-width="1.2"/>
+            <path d="M 706,82 L 730,82 M 718,70 L 718,94" stroke="rgba(243,238,228,0.22)" stroke-width="1.2"/>
+            <path d="M 70,718 L 94,718 M 82,706 L 82,730" stroke="rgba(243,238,228,0.22)" stroke-width="1.2"/>
+            <path d="M 706,718 L 730,718 M 718,706 L 718,730" stroke="rgba(243,238,228,0.22)" stroke-width="1.2"/>
+
+            <!-- Cardinal Degree Annotations -->
+            <text x="400" y="22" text-anchor="middle" class="ring-cardinal-lbl">00:00 // 000°</text>
+            <text x="782" y="404" text-anchor="end" class="ring-cardinal-lbl">06:00</text>
+            <text x="400" y="790" text-anchor="middle" class="ring-cardinal-lbl">12:00 // 180°</text>
+            <text x="18" y="404" text-anchor="start" class="ring-cardinal-lbl">18:00</text>
+
+            <circle cx="400" cy="400" r="366" class="ring-outer-frame"></circle>
+            <circle cx="400" cy="400" r="340" class="ring-base"></circle>
+            <circle cx="400" cy="400" r="284" class="ring-ghost-inner"></circle>
+            <circle cx="400" cy="400" r="356" class="ring-ghost"></circle>
+
+            <!-- 96 Azimuth Ticks -->
+            <g id="ringTicks"></g>
+
+            <!-- 60-Second Live Dot-Matrix Inner Ring (r=306) -->
+            <g id="ringSecDots"></g>
+
+            <!-- Pinned City Phase-Delta Arc -->
+            <path id="ringPinArc" class="ring-pin-arc" d=""></path>
+
+            <!-- Primary London Day-Progress Copper Arc -->
+            <circle cx="400" cy="400" r="340" class="ring-arc" id="ringArc"></circle>
+
+            <!-- Pinned City Orbital Marker -->
+            <g id="ringPinNode" class="ring-pin-node">
+              <circle cx="400" cy="60" r="11" fill="rgba(127, 179, 166, 0.18)"></circle>
+              <circle cx="400" cy="60" r="4.2" fill="#7fb3a6" stroke="#f3eee4" stroke-width="1.5"></circle>
+            </g>
+
+            <!-- London Primary Orbital Reticle Head -->
+            <g id="ringHeadG">
+              <circle cx="400" cy="60" r="13" class="ring-head-halo"></circle>
+              <circle cx="400" cy="60" r="8" class="ring-head-reticle"></circle>
+              <circle cx="400" cy="60" r="3.8" class="ring-head"></circle>
+            </g>
+            <circle cx="400" cy="400" r="2.5" fill="var(--copper)" opacity="0.55"></circle>
+          </svg>
+        </div>
+
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <span class="pulse" aria-hidden="true"></span>
+            <span>PRIMARY NODE</span>
+            <span class="slash">//</span>
+            <span id="eyebrowNode">LONDON · GBR [UTC+00]</span>
+          </p>
+
+          <div class="clock-shell" id="heroClock" role="timer" aria-label="Current time in the primary clock city">
+            <div class="dot-clock-wrap">
+              <!-- SVG 7x9 LED Dot-Matrix Hours & Minutes Display -->
+              <div class="dot-clock-svg-group">
+                <svg class="dot-hm-svg" id="dotHmSvg" viewBox="0 0 388 94" aria-hidden="true"></svg>
+              </div>
+
+              <!-- Seconds & Sub-Second Telemetry Column -->
+              <div class="dot-sec-col">
+                <div class="sec-telem-row">
+                  <span>SEC_MTX</span>
+                  <span class="ampm-badge" id="clockSuffix" hidden>AM</span>
+                </div>
+                <div class="dot-clock-svg-group">
+                  <svg class="dot-sec-svg" id="dotSecSvg" viewBox="0 0 112 66" aria-hidden="true"></svg>
+                </div>
+                <div class="subsec-dots" id="subsecDots" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <div class="sec-telem-row">
+                  <span>PULSE_10Hz</span>
+                  <span class="ms-readout" id="clockMs">.00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="hero-date">
+            <span id="heroWeekday">—</span><span class="sep">//</span><span id="heroDayMonth">—</span><span class="offset" id="heroOffset">GMT</span>
+          </p>
+          <p class="hero-coords" id="heroCoords">LAT 51°30′26″N · LON 0°07′39″W · ROYAL OBSERVATORY VECTOR</p>
+
+          <!-- Quick-Pin City Selector Bar right inside Hero -->
+          <div class="quick-pin-bar" id="quickPinBar" role="group" aria-label="Quick-pin observatory to compare on chronometer">
+            <span class="quick-pin-lbl">COMPARE_DELTA:</span>
+          </div>
+
+          <div class="pin-readout" id="pinReadout" hidden>
+            <span class="pin-mark" aria-hidden="true"></span>
+            <span class="pin-text" id="pinText"></span>
+            <button type="button" class="pin-close" id="pinClose" aria-label="Release pinned city">×</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT TELEMETRY HUD WING -->
+      <aside class="telemetry-wing right">
+        <div class="telem-card" tabindex="0">
+          <span class="telem-label">04 // DAYLIGHT_PROGRESS</span>
+          <span class="telem-value" id="telemDayPct">00.00<span class="unit">%</span></span>
+          <div class="telem-bar"><div class="telem-bar-fill" id="telemDayBar"></div></div>
+          <span class="telem-tip" role="tooltip"><b>Daylight progress</b><br>Share of the selected city's current 24-hour day that has elapsed. 0% is local midnight; 100% is the next local midnight.</span>
+        </div>
+        <div class="telem-card" tabindex="0">
+          <span class="telem-label">05 // ACTIVE_OBSERVATORIES</span>
+          <span class="telem-value" id="telemDayCount">04 / 08<span class="unit">DAY</span></span>
+          <span class="telem-tip" role="tooltip"><b>Active observatories</b><br>How many of the eight comparison cities are currently in local daytime, defined here as 06:00–18:00 local time.</span>
+        </div>
+        <div class="telem-card" tabindex="0">
+          <span class="telem-label">06 // PIN_PHASE_DELTA</span>
+          <span class="telem-value" id="telemPinDelta">NONE<span class="unit">SYNC</span></span>
+          <span class="telem-tip" role="tooltip"><b>Pin phase delta</b><br>Time difference between your primary clock city and the pinned comparison city. Positive means the pinned city is ahead; negative means it is behind.</span>
+        </div>
+      </aside>
+    </div>
+
+    <!-- HERO FOOTER: TIME TRAVEL SCRUBBER -->
+    <div class="hero-foot">
+      <div class="timeline">
+        <div class="timeline-top">
+          <span class="micro">TEMPORAL_SCRUBBER <span class="sep">//</span> <span id="scrubCityLabel">LONDON</span> 24H SOLAR VECTOR</span>
+          <div class="timeline-state">
+            <button type="button" class="step-btn" id="stepBackBtn" title="Step back 15 minutes">−15m</button>
+            <button type="button" class="step-btn" id="stepFwdBtn" title="Step forward 15 minutes">+15m</button>
+            <span class="mode-readout" id="modeReadout">
+              <span class="dot" aria-hidden="true"></span>
+              <span id="modeText">LIVE_SYNC</span>
+            </span>
+            <button type="button" class="live-btn" id="liveBtn" disabled>RETURN TO LIVE <span class="key">L</span></button>
+          </div>
+        </div>
+        <input type="range" id="scrub" min="0" max="1439" step="1" value="0" aria-label="Scrub London time of day">
+        <div class="range-scale" aria-hidden="true">
+          <span>00:00 · MIDNIGHT</span>
+          <span class="solar-tag">06:00 · DAWN</span>
+          <span class="solar-tag">12:00 · SOLAR NOON</span>
+          <span class="solar-tag">18:00 · DUSK</span>
+          <span>24:00 · CYCLE_END</span>
+        </div>
+      </div>
+
+      <button type="button" class="scroll-cue" id="scrollCue">
+        <span>02 // GLOBAL OBSERVATORY MATRIX</span>
+        <span class="cue-line" aria-hidden="true"></span>
+        <span>SCROLL</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- SECTION 02 // GLOBAL OBSERVATORY MATRIX -->
+  <section class="world" id="world" aria-labelledby="worldTitle">
+    <header class="world-head">
+      <div>
+        <p class="micro world-kicker">02 <span class="sep">//</span> TELEMETRY NETWORK · 8 GLOBAL NODES</p>
+        <h2 class="world-title" id="worldTitle">ELSEWHERE<span class="period">.</span></h2>
+      </div>
+      <p class="world-meta micro">
+        <span>EIGHT SYNCHRONIZED OBSERVATORIES</span>
+        <span id="worldRefLabel">PHASE DELTAS MEASURED FROM LONDON [0°]</span>
+        <span id="utcNow">UTC --:--:--</span>
+      </p>
+    </header>
+
+    <div class="grid" id="grid"></div>
+    <p class="grid-note micro">CLICK ANY OBSERVATORY NODE TO PLOT ITS PHASE DELTA ON THE PRIMARY CHRONOMETER</p>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <p class="foot-line"><span id="footRefCity">LONDON</span> IS THE REFERENCE VECTOR.<br><em>EVERYTHING ELSE IS A PHASE DELTA.</em></p>
+  <div class="foot-meta micro">
+    <span>MERIDIAN° // PRECISION DOT-MATRIX &amp; ORBITAL CHRONOMETER</span>
+    <span><span id="footCoords">51.5074° N // 0.1278° W</span> // DETERMINISTIC TIMEKEEPING</span>
+  </div>
+  <div class="foot-keys micro">
+    <span><span class="key">C</span>Change clock city</span>
+    <span><span class="key">T</span>12H / 24H Format</span>
+    <span><span class="key">L</span>Return to Live</span>
+    <span><span class="key">Esc</span>Release Pin</span>
+    <span class="foot-drag">HOVER TELEMETRY FOR DETAILS · DRAG TO SCRUB 24H</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  const ANCHOR_TZ = "Europe/London";
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const MONTH_INDEX = {};
+  MONTHS.forEach(function (m, i) { MONTH_INDEX[m] = i; });
+
+  const CITIES = [
+    { code: "LAX", name: "Los Angeles", country: "United States",        coords: "34.05°N · 118.24°W", tz: "America/Los_Angeles" },
+    { code: "JFK", name: "New York",    country: "United States",        coords: "40.71°N · 74.01°W",  tz: "America/New_York" },
+    { code: "GRU", name: "São Paulo",   country: "Brazil",               coords: "23.55°S · 46.63°W",  tz: "America/Sao_Paulo" },
+    { code: "OTP", name: "Bucharest",   country: "Romania",              coords: "44.43°N · 26.10°E",  tz: "Europe/Bucharest" },
+    { code: "DXB", name: "Dubai",       country: "United Arab Emirates", coords: "25.20°N · 55.27°E",  tz: "Asia/Dubai" },
+    { code: "BOM", name: "Mumbai",      country: "India",                coords: "19.08°N · 72.88°E",  tz: "Asia/Kolkata" },
+    { code: "HND", name: "Tokyo",       country: "Japan",                coords: "35.68°N · 139.77°E", tz: "Asia/Tokyo" },
+    { code: "SYD", name: "Sydney",      country: "Australia",            coords: "33.87°S · 151.21°E", tz: "Australia/Sydney" }
+  ];
+
+  const LONDON_CITY = {
+    code: "LDN",
+    name: "London",
+    country: "United Kingdom",
+    coords: "51.5074°N · 0.1278°W",
+    tz: "Europe/London"
+  };
+
+  const CLOCK_CITIES = [LONDON_CITY].concat(CITIES);
+
+  // ==========================================================================
+  // 7x9 HIGH-PRECISION DOT-MATRIX FONT BITMAPS FOR HERO CLOCK
+  // ==========================================================================
+  const FONT_7X9 = {
+    "0": [
+      "0111110",
+      "1100011",
+      "1100111",
+      "1101011",
+      "1101011",
+      "1110011",
+      "1100011",
+      "1100011",
+      "0111110"
+    ],
+    "1": [
+      "0001100",
+      "0011100",
+      "0111100",
+      "0001100",
+      "0001100",
+      "0001100",
+      "0001100",
+      "0001100",
+      "0111111"
+    ],
+    "2": [
+      "0111110",
+      "1100011",
+      "0000011",
+      "0000110",
+      "0011100",
+      "0110000",
+      "1100000",
+      "1100011",
+      "1111111"
+    ],
+    "3": [
+      "0111110",
+      "1100011",
+      "0000011",
+      "0000110",
+      "0011110",
+      "0000011",
+      "0000011",
+      "1100011",
+      "0111110"
+    ],
+    "4": [
+      "0000110",
+      "0001110",
+      "0011110",
+      "0110110",
+      "1100110",
+      "1111111",
+      "0000110",
+      "0000110",
+      "0000110"
+    ],
+    "5": [
+      "1111111",
+      "1100000",
+      "1100000",
+      "1111110",
+      "0000011",
+      "0000011",
+      "0000011",
+      "1100011",
+      "0111110"
+    ],
+    "6": [
+      "0011110",
+      "0110000",
+      "1100000",
+      "1111110",
+      "1100011",
+      "1100011",
+      "1100011",
+      "1100011",
+      "0111110"
+    ],
+    "7": [
+      "1111111",
+      "1100011",
+      "0000011",
+      "0000110",
+      "0001100",
+      "0011000",
+      "0011000",
+      "0011000",
+      "0011000"
+    ],
+    "8": [
+      "0111110",
+      "1100011",
+      "1100011",
+      "0111110",
+      "1100011",
+      "1100011",
+      "1100011",
+      "1100011",
+      "0111110"
+    ],
+    "9": [
+      "0111110",
+      "1100011",
+      "1100011",
+      "1100011",
+      "0111111",
+      "0000011",
+      "0000110",
+      "0111100",
+      "0111000"
+    ],
+    "-": [
+      "0000000",
+      "0000000",
+      "0000000",
+      "0000000",
+      "0111110",
+      "0000000",
+      "0000000",
+      "0000000",
+      "0000000"
+    ]
+  };
+
+  // ==========================================================================
+  // 5x7 COMPACT DOT-MATRIX FONT BITMAPS FOR WORLD CITY CARDS
+  // ==========================================================================
+  const FONT_5X7 = {
+    "0": ["01110","10001","10011","10101","11001","10001","01110"],
+    "1": ["00100","01100","00100","00100","00100","00100","01110"],
+    "2": ["01110","10001","00001","00110","01000","10000","11111"],
+    "3": ["01110","10001","00001","00110","00001","10001","01110"],
+    "4": ["00010","00110","01010","10010","11111","00010","00010"],
+    "5": ["11111","10000","11110","00001","00001","10001","01110"],
+    "6": ["00110","01000","10000","11110","10001","10001","01110"],
+    "7": ["11111","00001","00010","00100","01000","01000","01000"],
+    "8": ["01110","10001","10001","01110","10001","10001","01110"],
+    "9": ["01110","10001","10001","01111","00001","00010","01100"],
+    "-": ["00000","00000","00000","11111","00000","00000","00000"]
+  };
+
+  const SUN_SVG = '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"></path></svg>';
+  const MOON_SVG = '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20.4 14.6A8.6 8.6 0 0 1 9.4 3.6a8.6 8.6 0 1 0 11 11Z"></path></svg>';
+
+  const els = {
+    livePill: document.getElementById("livePill"),
+    liveText: document.getElementById("liveText"),
+    modeReadout: document.getElementById("modeReadout"),
+    modeText: document.getElementById("modeText"),
+    liveBtn: document.getElementById("liveBtn"),
+    stepBackBtn: document.getElementById("stepBackBtn"),
+    stepFwdBtn: document.getElementById("stepFwdBtn"),
+    scrub: document.getElementById("scrub"),
+    clock: document.getElementById("heroClock"),
+    clockMs: document.getElementById("clockMs"),
+    clockSuffix: document.getElementById("clockSuffix"),
+    dotHmSvg: document.getElementById("dotHmSvg"),
+    dotSecSvg: document.getElementById("dotSecSvg"),
+    subsecDots: Array.prototype.slice.call(document.querySelectorAll("#subsecDots span")),
+    heroWeekday: document.getElementById("heroWeekday"),
+    heroDayMonth: document.getElementById("heroDayMonth"),
+    heroOffset: document.getElementById("heroOffset"),
+    heroCoords: document.getElementById("heroCoords"),
+    eyebrowNode: document.getElementById("eyebrowNode"),
+    headRefNode: document.getElementById("headRefNode"),
+    scrubCityLabel: document.getElementById("scrubCityLabel"),
+    worldRefLabel: document.getElementById("worldRefLabel"),
+    footRefCity: document.getElementById("footRefCity"),
+    footCoords: document.getElementById("footCoords"),
+    citySelect: document.getElementById("citySelect"),
+    citySelectBtn: document.getElementById("citySelectBtn"),
+    citySelectCode: document.getElementById("citySelectCode"),
+    citySelectName: document.getElementById("citySelectName"),
+    cityMenu: document.getElementById("cityMenu"),
+    quickPinBar: document.getElementById("quickPinBar"),
+    pinReadout: document.getElementById("pinReadout"),
+    pinText: document.getElementById("pinText"),
+    pinClose: document.getElementById("pinClose"),
+    grid: document.getElementById("grid"),
+    utcNow: document.getElementById("utcNow"),
+    ringArc: document.getElementById("ringArc"),
+    ringPinArc: document.getElementById("ringPinArc"),
+    ringPinNode: document.getElementById("ringPinNode"),
+    ringHeadG: document.getElementById("ringHeadG"),
+    ringTicks: document.getElementById("ringTicks"),
+    ringSecDots: document.getElementById("ringSecDots"),
+    scrollCue: document.getElementById("scrollCue"),
+    cursorGlow: document.getElementById("cursorGlow"),
+    announcer: document.getElementById("announcer"),
+    headEpoch: document.getElementById("headEpoch"),
+    headDayPct: document.getElementById("headDayPct"),
+    telemAzimuth: document.getElementById("telemAzimuth"),
+    telemAzimuthBar: document.getElementById("telemAzimuthBar"),
+    telemSolar: document.getElementById("telemSolar"),
+    telemUtc: document.getElementById("telemUtc"),
+    telemDayPct: document.getElementById("telemDayPct"),
+    telemDayBar: document.getElementById("telemDayBar"),
+    telemDayCount: document.getElementById("telemDayCount"),
+    telemPinDelta: document.getElementById("telemPinDelta"),
+    fmtButtons: Array.prototype.slice.call(document.querySelectorAll(".fmt-switch button[data-fmt]"))
+  };
+
+  // ==========================================================================
+  // BUILD HERO 7x9 LED DOT-MATRIX DISPLAY (HH : MM and SS)
+  // ==========================================================================
+  const hmDigitsCells = [[], [], [], []]; // 4 digits for H1, H2, M1, M2
+  const colonCells = [];
+  (function initHeroDotMatrix() {
+    const ns = "http://www.w3.org/2000/svg";
+    const pitch = 10;
+    const rad = 3.65;
+    // Digit X offsets inside 388x94 viewBox:
+    // D0: 6..66, D1: 88..148, COLON: 184..194, D2: 230..290, D3: 312..372
+    const digitX = [8, 90, 228, 310];
+    const startY = 7;
+
+    digitX.forEach(function (dx, dIdx) {
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 7; c++) {
+          const circle = document.createElementNS(ns, "circle");
+          circle.setAttribute("cx", String(dx + c * pitch));
+          circle.setAttribute("cy", String(startY + r * pitch));
+          circle.setAttribute("r", String(rad));
+          circle.setAttribute("class", "led-cell");
+          els.dotHmSvg.appendChild(circle);
+          hmDigitsCells[dIdx].push(circle);
+        }
+      }
+    });
+
+    // Dual 2x2 dot clusters for the colon at x=184,194
+    const colonRows = [2, 3, 5, 6];
+    const colonCols = [184, 194];
+    colonRows.forEach(function (r) {
+      colonCols.forEach(function (cx) {
+        const circle = document.createElementNS(ns, "circle");
+        circle.setAttribute("cx", String(cx));
+        circle.setAttribute("cy", String(startY + r * pitch));
+        circle.setAttribute("r", "3.4");
+        circle.setAttribute("class", "led-colon on");
+        els.dotHmSvg.appendChild(circle);
+        colonCells.push(circle);
+      });
+    });
+  })();
+
+  const secDigitsCells = [[], []]; // 2 digits for S1, S2
+  (function initSecDotMatrix() {
+    const ns = "http://www.w3.org/2000/svg";
+    const pitch = 7.2;
+    const rad = 2.6;
+    const digitX = [5, 62];
+    const startY = 4;
+
+    digitX.forEach(function (dx, dIdx) {
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 7; c++) {
+          const circle = document.createElementNS(ns, "circle");
+          circle.setAttribute("cx", String((dx + c * pitch).toFixed(1)));
+          circle.setAttribute("cy", String((startY + r * pitch).toFixed(1)));
+          circle.setAttribute("r", String(rad));
+          circle.setAttribute("class", "led-cell-sec");
+          els.dotSecSvg.appendChild(circle);
+          secDigitsCells[dIdx].push(circle);
+        }
+      }
+    });
+  })();
+
+  function renderDotDigit7x9(cells, char, baseClass) {
+    const glyph = FONT_7X9[char] || FONT_7X9["-"];
+    let idx = 0;
+    for (let r = 0; r < 9; r++) {
+      const rowStr = glyph[r];
+      for (let c = 0; c < 7; c++) {
+        const on = rowStr.charCodeAt(c) === 49; // '1'
+        cells[idx].setAttribute("class", on ? baseClass + " on" : baseClass);
+        idx++;
+      }
+    }
+  }
+
+  function renderDotDigit5x7(cells, char) {
+    const glyph = FONT_5X7[char] || FONT_5X7["-"];
+    let idx = 0;
+    for (let r = 0; r < 7; r++) {
+      const rowStr = glyph[r];
+      for (let c = 0; c < 5; c++) {
+        const on = rowStr.charCodeAt(c) === 49;
+        cells[idx].setAttribute("class", on ? "card-led on" : "card-led");
+        idx++;
+      }
+    }
+  }
+
+  // ==========================================================================
+  // BUILD CHRONOMETER RING TICKS & 60-SECOND INNER DOT RING
+  // ==========================================================================
+  const ringCircumference = 2 * Math.PI * 340;
+  els.ringArc.style.strokeDasharray = String(ringCircumference);
+  els.ringArc.style.strokeDashoffset = String(ringCircumference);
+
+  (function buildTicks() {
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < 96; i++) {
+      const angle = i * 3.75 * Math.PI / 180;
+      const cardinal = i % 24 === 0;
+      const major = i % 4 === 0;
+      const inner = cardinal ? 316 : major ? 326 : 332;
+      const outer = 340;
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", (400 + Math.sin(angle) * inner).toFixed(2));
+      line.setAttribute("y1", (400 - Math.cos(angle) * inner).toFixed(2));
+      line.setAttribute("x2", (400 + Math.sin(angle) * outer).toFixed(2));
+      line.setAttribute("y2", (400 - Math.cos(angle) * outer).toFixed(2));
+      if (cardinal) line.setAttribute("class", "cardinal");
+      else if (major) line.setAttribute("class", "major");
+      frag.appendChild(line);
+    }
+    els.ringTicks.appendChild(frag);
+  })();
+
+  const secRingCircles = [];
+  (function buildSecDots() {
+    const frag = document.createDocumentFragment();
+    const r = 304;
+    for (let s = 0; s < 60; s++) {
+      const angle = (s * 6) * Math.PI / 180;
+      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("cx", (400 + Math.sin(angle) * r).toFixed(2));
+      c.setAttribute("cy", (400 - Math.cos(angle) * r).toFixed(2));
+      c.setAttribute("r", s % 5 === 0 ? "2.4" : "1.5");
+      frag.appendChild(c);
+      secRingCircles.push(c);
+    }
+    els.ringSecDots.appendChild(frag);
+  })();
+
+  // ==========================================================================
+  // BUILD QUICK-PIN HERO PILLS & 8 WORLD OBSERVATORY CARDS
+  // ==========================================================================
+  const quickPinButtons = [];
+  CITIES.forEach(function (city) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "qp-btn";
+    btn.setAttribute("aria-pressed", "false");
+    btn.textContent = city.code;
+    btn.title = "Pin " + city.name + " to compare phase delta";
+    btn.addEventListener("click", function () { togglePin(city.tz); });
+    els.quickPinBar.appendChild(btn);
+    quickPinButtons.push({ tz: city.tz, btn: btn });
+  });
+
+  const cards = CITIES.map(function (city, index) {
+    const wrap = document.createElement("div");
+    wrap.className = "card-wrap";
+    let daybarHtml = "";
+    for (let h = 0; h < 24; h++) {
+      daybarHtml += '<span class="' + (h >= 6 && h < 18 ? 'day-hr' : '') + '"></span>';
+    }
+    wrap.innerHTML =
+      '<button type="button" class="card" aria-pressed="false">' +
+        '<span class="card-top">' +
+          '<span class="card-code-group">' +
+            '<span class="card-idx">' + String(index + 1).padStart(2, "0") + ' // ' + city.code + '</span>' +
+            '<span class="card-coords">' + city.coords + '</span>' +
+          '</span>' +
+          '<span class="card-icon" aria-hidden="true">' + SUN_SVG + MOON_SVG + '</span>' +
+        '</span>' +
+        '<span class="card-city-row">' +
+          '<span class="card-city">' + city.name + '<span class="card-country">' + city.country + '</span></span>' +
+        '</span>' +
+        '<span class="card-clock-box">' +
+          '<svg class="card-dot-svg" viewBox="0 0 132 34" aria-hidden="true"></svg>' +
+          '<span class="card-sec-stack">' +
+            '<span class="card-sec" data-ss>--s</span>' +
+            '<span class="card-ampm" data-ampm hidden></span>' +
+          '</span>' +
+        '</span>' +
+        '<span class="card-daybar" aria-hidden="true">' + daybarHtml + '</span>' +
+        '<span class="card-meta">' +
+          '<span class="card-day" data-day>—</span>' +
+          '<span class="card-delta" data-delta>—</span>' +
+        '</span>' +
+      '</button>';
+    els.grid.appendChild(wrap);
+
+    // Initialize 4x (5x7) mini dot-matrix digits inside card-dot-svg
+    const svgEl = wrap.querySelector(".card-dot-svg");
+    const ns = "http://www.w3.org/2000/svg";
+    const cardDigitCells = [[], [], [], []];
+    const dOffsets = [3, 33, 73, 103];
+    const pitch = 4.6;
+    dOffsets.forEach(function (dx, dIdx) {
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 5; c++) {
+          const dot = document.createElementNS(ns, "circle");
+          dot.setAttribute("cx", (dx + c * pitch).toFixed(1));
+          dot.setAttribute("cy", (3 + r * pitch).toFixed(1));
+          dot.setAttribute("r", "1.65");
+          dot.setAttribute("class", "card-led");
+          svgEl.appendChild(dot);
+          cardDigitCells[dIdx].push(dot);
+        }
+      }
+    });
+    // Mini colon dots at x=64
+    [12, 22].forEach(function (cy) {
+      const cDot = document.createElementNS(ns, "circle");
+      cDot.setAttribute("cx", "64");
+      cDot.setAttribute("cy", String(cy));
+      cDot.setAttribute("r", "1.6");
+      cDot.setAttribute("fill", "var(--copper)");
+      svgEl.appendChild(cDot);
+    });
+
+    const cardEl = wrap.querySelector(".card");
+    const entry = {
+      code: city.code,
+      name: city.name,
+      country: city.country,
+      tz: city.tz,
+      wrap: wrap,
+      el: cardEl,
+      ss: wrap.querySelector("[data-ss]"),
+      ampm: wrap.querySelector("[data-ampm]"),
+      day: wrap.querySelector("[data-day]"),
+      delta: wrap.querySelector("[data-delta]"),
+      daybarSpans: Array.prototype.slice.call(wrap.querySelectorAll(".card-daybar span")),
+      digitCells: cardDigitCells,
+      lastHm: ""
+    };
+    cardEl.addEventListener("click", function () { togglePin(city.tz); });
+    return entry;
+  });
+
+  // ==========================================================================
+  // TIMEZONE & CHRONOMETER CALCULATIONS
+  // ==========================================================================
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const dateFmtCache = new Map();
+
+  function getParts(date, tz) {
+    let fmt = dateFmtCache.get(tz);
+    if (!fmt) {
+      fmt = new Intl.DateTimeFormat("en-GB", {
+        timeZone: tz,
+        hourCycle: "h23",
+        year: "numeric",
+        month: "long",
+        day: "2-digit",
+        weekday: "long",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+      dateFmtCache.set(tz, fmt);
+    }
+    const out = {};
+    const parts = fmt.formatToParts(date);
+    for (let i = 0; i < parts.length; i++) {
+      if (parts[i].type !== "literal") out[parts[i].type] = parts[i].value;
+    }
+    return out;
+  }
+
+  function offsetFromParts(p, date) {
+    const asUTC = Date.UTC(+p.year, MONTH_INDEX[p.month], +p.day, +p.hour, +p.minute, +p.second);
+    return Math.round((asUTC - date.getTime()) / 60000);
+  }
+
+  function zonedToUtc(year, monthIndex, day, hour, minute, tz) {
+    let stamp = Date.UTC(year, monthIndex, day, hour, minute, 0);
+    for (let i = 0; i < 2; i++) {
+      const offset = offsetFromParts(getParts(new Date(stamp), tz), new Date(stamp));
+      stamp = Date.UTC(year, monthIndex, day, hour, minute, 0) - offset * 60000;
+    }
+    return new Date(stamp);
+  }
+
+  function splitTime(p, h12) {
+    let h = +p.hour;
+    let suffix = "";
+    if (h12) {
+      suffix = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+    }
+    const hh = String(h).padStart(2, "0");
+    return { hh: hh, mm: p.minute, ss: p.second, suffix: suffix, hm: hh + ":" + p.minute };
+  }
+
+  function fmtOffset(minutes) {
+    const sign = minutes < 0 ? "−" : "+";
+    const abs = Math.abs(minutes);
+    return "UTC" + sign + String(Math.floor(abs / 60)).padStart(2, "0") + ":" + String(abs % 60).padStart(2, "0");
+  }
+
+  function zoneLabel(minutes, tz) {
+    if (tz === ANCHOR_TZ) {
+      if (minutes === 0) return "GMT // UTC+00";
+      if (minutes === 60) return "BST // UTC+01";
+    }
+    return fmtOffset(minutes);
+  }
+
+  function fmtDelta(minutes) {
+    const sign = minutes < 0 ? "−" : "+";
+    const abs = Math.abs(minutes);
+    return "Δ " + sign + String(Math.floor(abs / 60)).padStart(2, "0") + ":" + String(abs % 60).padStart(2, "0");
+  }
+
+  function dateKey(p) {
+    return p.year + String(MONTH_INDEX[p.month] + 1).padStart(2, "0") + p.day;
+  }
+
+  function dayStatus(p, anchorParts) {
+    const a = dateKey(p);
+    const b = dateKey(anchorParts);
+    return a > b ? "TOMORROW" : a < b ? "YESTERDAY" : "TODAY";
+  }
+
+  let use12h = false;
+  let selectedTz = ANCHOR_TZ;
+  let mode = "live";
+  let previewInstant = null;
+  let pinnedTz = null;
+  let lastSecond = -1;
+  const offsetCache = {};
+
+  function getSelectedCity() {
+    for (let i = 0; i < CLOCK_CITIES.length; i++) {
+      if (CLOCK_CITIES[i].tz === selectedTz) return CLOCK_CITIES[i];
+    }
+    return LONDON_CITY;
+  }
+
+  function refOffsetMs(instant, tz) {
+    const key = Math.floor(instant.getTime() / 60000);
+    const cached = offsetCache[tz];
+    if (!cached || cached.key !== key) {
+      offsetCache[tz] = { key: key, value: offsetFromParts(getParts(instant, tz), instant) * 60000 };
+    }
+    return offsetCache[tz].value;
+  }
+
+  function dayFraction(instant) {
+    const localMs = instant.getTime() + refOffsetMs(instant, selectedTz);
+    return ((localMs % 86400000) + 86400000) % 86400000 / 86400000;
+  }
+
+  function previewDayFraction(instant) {
+    const p = getParts(instant, selectedTz);
+    const seconds = (+p.hour) * 3600 + (+p.minute) * 60 + (+p.second);
+    return seconds / 86400;
+  }
+
+  function describeArc(cx, cy, r, startDeg, endDeg) {
+    const diff = ((endDeg - startDeg + 540) % 360) - 180;
+    const sweep = diff >= 0 ? 1 : 0;
+    const radStart = (startDeg - 90) * Math.PI / 180;
+    const radEnd = (endDeg - 90) * Math.PI / 180;
+    const x1 = cx + r * Math.cos(radStart);
+    const y1 = cy + r * Math.sin(radStart);
+    const x2 = cx + r * Math.cos(radEnd);
+    const y2 = cy + r * Math.sin(radEnd);
+    return "M " + x1.toFixed(2) + " " + y1.toFixed(2) + " A " + r + " " + r + " 0 0 " + sweep + " " + x2.toFixed(2) + " " + y2.toFixed(2);
+  }
+
+  function updateRing(instant) {
+    const fraction = mode === "preview" ? previewDayFraction(instant) : dayFraction(instant);
+    els.ringArc.style.strokeDashoffset = String(ringCircumference * (1 - fraction));
+    const refDeg = fraction * 360;
+    els.ringHeadG.setAttribute("transform", "rotate(" + refDeg.toFixed(3) + " 400 400)");
+
+    // Update pinned city vector on the chronometer ring
+    if (pinnedTz && pinnedTz !== selectedTz) {
+      const p = getParts(instant, pinnedTz);
+      const pinSec = (+p.hour) * 3600 + (+p.minute) * 60 + (+p.second);
+      const pinDeg = (pinSec / 86400) * 360;
+      els.ringPinNode.classList.add("on");
+      els.ringPinNode.setAttribute("transform", "rotate(" + pinDeg.toFixed(3) + " 400 400)");
+      els.ringPinArc.classList.add("on");
+      els.ringPinArc.setAttribute("d", describeArc(400, 400, 340, refDeg, pinDeg));
+    } else {
+      els.ringPinNode.classList.remove("on");
+      els.ringPinArc.classList.remove("on");
+    }
+  }
+
+  function setModeUI() {
+    const preview = mode === "preview";
+    const city = getSelectedCity();
+    els.livePill.classList.toggle("is-paused", preview);
+    els.liveText.textContent = (preview ? "TIME_TRAVEL · " : "LIVE · ") + city.code;
+    els.liveBtn.disabled = !preview;
+    els.modeReadout.classList.toggle("is-paused", preview);
+  }
+
+  function updateAnchor(anchorParts, instant, refOffset) {
+    const t = splitTime(anchorParts, use12h);
+    const city = getSelectedCity();
+
+    // Update 7x9 Dot-Matrix Hero Digits
+    renderDotDigit7x9(hmDigitsCells[0], t.hh[0], "led-cell");
+    renderDotDigit7x9(hmDigitsCells[1], t.hh[1], "led-cell");
+    renderDotDigit7x9(hmDigitsCells[2], t.mm[0], "led-cell");
+    renderDotDigit7x9(hmDigitsCells[3], t.mm[1], "led-cell");
+
+    renderDotDigit7x9(secDigitsCells[0], t.ss[0], "led-cell-sec");
+    renderDotDigit7x9(secDigitsCells[1], t.ss[1], "led-cell-sec");
+
+    // Pulse colon on even/odd seconds
+    const secInt = +t.ss;
+    for (let i = 0; i < colonCells.length; i++) {
+      colonCells[i].setAttribute("class", secInt % 2 === 0 ? "led-colon on" : "led-colon");
+    }
+
+    // Update 60-second inner ring dots
+    for (let s = 0; s < 60; s++) {
+      if (s < secInt) secRingCircles[s].setAttribute("class", "passed");
+      else if (s === secInt) secRingCircles[s].setAttribute("class", "active");
+      else secRingCircles[s].setAttribute("class", "");
+    }
+
+    if (t.suffix) {
+      els.clockSuffix.textContent = t.suffix;
+      els.clockSuffix.hidden = false;
+    } else {
+      els.clockSuffix.hidden = true;
+    }
+
+    els.eyebrowNode.textContent = city.name.toUpperCase() + " [" + zoneLabel(refOffset, selectedTz) + "]";
+    els.heroCoords.textContent = city.coords + " · PRIMARY OBSERVATORY VECTOR";
+    els.heroWeekday.textContent = anchorParts.weekday.toUpperCase();
+    els.heroDayMonth.textContent = (+anchorParts.day) + " " + anchorParts.month.toUpperCase() + " " + anchorParts.year;
+    els.heroOffset.textContent = zoneLabel(refOffset, selectedTz);
+    els.clock.setAttribute("aria-label", city.name + " time " + (use12h ? t.hh + ":" + t.mm + " " + t.suffix : t.hh + ":" + t.mm));
+
+    if (mode === "preview") {
+      els.modeText.textContent = "SCRUB · " + t.hm + (t.suffix ? " " + t.suffix : "");
+    } else {
+      els.modeText.textContent = "LIVE_SYNC";
+    }
+
+    const utc = getParts(instant, "UTC");
+    const utcStr = utc.hour + ":" + utc.minute + ":" + utc.second;
+    els.utcNow.textContent = "UTC " + utcStr;
+    if (els.telemUtc) els.telemUtc.innerHTML = utcStr + '<span class="unit">Z</span>';
+
+    const totalSec = +anchorParts.hour * 3600 + +anchorParts.minute * 60 + +anchorParts.second;
+    const pct = (totalSec / 86400 * 100);
+    const deg = (totalSec / 86400 * 360);
+
+    // Approximate solar elevation for the selected node, for telemetry immersion
+    const solarElev = -Math.cos((totalSec / 86400) * 2 * Math.PI) * 38.5;
+    const solarSign = solarElev >= 0 ? "+" : "−";
+
+    if (els.headEpoch) els.headEpoch.textContent = String(Math.floor(instant.getTime() / 1000));
+    if (els.headDayPct) els.headDayPct.textContent = pct.toFixed(1) + "%";
+    if (els.telemAzimuth) els.telemAzimuth.innerHTML = deg.toFixed(2) + '<span class="unit">DEG</span>';
+    if (els.telemAzimuthBar) els.telemAzimuthBar.style.width = pct.toFixed(1) + "%";
+    if (els.telemSolar) els.telemSolar.innerHTML = solarSign + Math.abs(solarElev).toFixed(1) + '<span class="unit">ALT°</span>';
+    if (els.telemDayPct) els.telemDayPct.innerHTML = pct.toFixed(2) + '<span class="unit">%</span>';
+    if (els.telemDayBar) els.telemDayBar.style.width = pct.toFixed(1) + "%";
+
+    const minutes = +anchorParts.hour * 60 + +anchorParts.minute;
+    if (mode === "live" && +els.scrub.value !== minutes) els.scrub.value = String(minutes);
+    els.scrub.setAttribute("aria-label", "Scrub " + city.name + " time of day");
+    els.scrub.setAttribute("aria-valuetext", city.name + " " + anchorParts.hour + ":" + anchorParts.minute);
+    els.scrub.style.setProperty("--fill", pct.toFixed(3) + "%");
+
+    document.title = mode === "live"
+      ? city.code + " " + anchorParts.hour + ":" + anchorParts.minute + ":" + anchorParts.second + " // MERIDIAN°"
+      : city.code + " " + anchorParts.hour + ":" + anchorParts.minute + " // MERIDIAN° · PREVIEW";
+  }
+
+  function updateCard(city, instant, anchorParts, refOffset) {
+    const p = getParts(instant, city.tz);
+    const t = splitTime(p, use12h);
+    city.ss.textContent = t.ss + "s";
+
+    // Update 5x7 dot-matrix digits inside card whenever HH:MM changes
+    if (city.lastHm !== t.hm) {
+      city.lastHm = t.hm;
+      renderDotDigit5x7(city.digitCells[0], t.hh[0]);
+      renderDotDigit5x7(city.digitCells[1], t.hh[1]);
+      renderDotDigit5x7(city.digitCells[2], t.mm[0]);
+      renderDotDigit5x7(city.digitCells[3], t.mm[1]);
+    }
+
+    if (t.suffix) {
+      city.ampm.textContent = t.suffix;
+      city.ampm.hidden = false;
+    } else {
+      city.ampm.hidden = true;
+    }
+
+    const offset = offsetFromParts(p, instant) - refOffset;
+    city.delta.textContent = city.tz === selectedTz ? "PRIMARY" : fmtDelta(offset);
+
+    const status = dayStatus(p, anchorParts);
+    city.day.textContent = status + " · " + p.weekday.slice(0, 3).toUpperCase() + " " + p.day + " " + p.month.slice(0, 3).toUpperCase();
+    city.day.classList.toggle("is-shift", status !== "TODAY");
+
+    const hour = +p.hour;
+    const isNight = hour < 6 || hour >= 18;
+    city.el.classList.toggle("is-night", isNight);
+
+    // Highlight current local hour in the 24-segment day bar
+    for (let h = 0; h < 24; h++) {
+      const baseCls = (h >= 6 && h < 18) ? "day-hr" : "";
+      city.daybarSpans[h].className = (h === hour) ? (baseCls ? baseCls + " now-hr" : "now-hr") : baseCls;
+    }
+    return !isNight;
+  }
+
+  function updatePin(instant, anchorParts, refOffset) {
+    if (!pinnedTz) {
+      els.pinReadout.hidden = true;
+      if (els.telemPinDelta) els.telemPinDelta.innerHTML = 'NONE<span class="unit">SYNC</span>';
+      return;
+    }
+    els.pinReadout.hidden = false;
+    let city = null;
+    for (let i = 0; i < cards.length; i++) if (cards[i].tz === pinnedTz) city = cards[i];
+    if (!city) return;
+    const p = getParts(instant, city.tz);
+    const t = splitTime(p, use12h);
+    const offset = offsetFromParts(p, instant) - refOffset;
+    const status = dayStatus(p, anchorParts);
+    els.pinText.innerHTML = "<b>" + city.code + " // " + city.name.toUpperCase() + "</b> · " + t.hm + ":" + t.ss + (t.suffix ? " " + t.suffix : "") + " · <span class=\"pin-vs\">" + fmtDelta(offset) + " VS " + getSelectedCity().code + "</span> · " + status;
+    if (els.telemPinDelta) {
+      els.telemPinDelta.innerHTML = city.code + " " + fmtDelta(offset).replace("Δ ", "") + '<span class="unit">HRS</span>';
+    }
+  }
+
+  function render(instant) {
+    const anchorParts = getParts(instant, selectedTz);
+    const refOffset = offsetFromParts(anchorParts, instant);
+    updateAnchor(anchorParts, instant, refOffset);
+    let dayNodes = 0;
+    for (let i = 0; i < cards.length; i++) {
+      if (updateCard(cards[i], instant, anchorParts, refOffset)) dayNodes++;
+      cards[i].el.classList.toggle("is-primary", cards[i].tz === selectedTz);
+    }
+    if (els.telemDayCount) {
+      els.telemDayCount.innerHTML = "0" + dayNodes + " / 08<span class=\"unit\">DAY</span>";
+    }
+    updatePin(instant, anchorParts, refOffset);
+    updateRing(instant);
+  }
+
+  function currentInstant() {
+    return mode === "live" ? new Date() : (previewInstant || new Date());
+  }
+
+  function goLive() {
+    mode = "live";
+    previewInstant = null;
+    setModeUI();
+    const now = new Date();
+    lastSecond = now.getSeconds();
+    render(now);
+  }
+
+  function enterPreview(minute) {
+    const clamped = ((minute % 1440) + 1440) % 1440;
+    mode = "preview";
+    const now = new Date();
+    const anchorParts = getParts(now, selectedTz);
+    previewInstant = zonedToUtc(+anchorParts.year, MONTH_INDEX[anchorParts.month], +anchorParts.day, Math.floor(clamped / 60), clamped % 60, selectedTz);
+    els.scrub.value = String(clamped);
+    setModeUI();
+    render(previewInstant);
+  }
+
+  function togglePin(tz) {
+    if (tz === selectedTz) {
+      els.announcer.textContent = "This city is already the primary clock.";
+      return;
+    }
+    pinnedTz = pinnedTz === tz ? null : tz;
+    for (let i = 0; i < cards.length; i++) {
+      const on = cards[i].tz === pinnedTz;
+      cards[i].el.classList.toggle("is-pinned", on);
+      cards[i].el.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    for (let i = 0; i < quickPinButtons.length; i++) {
+      const on = quickPinButtons[i].tz === pinnedTz;
+      quickPinButtons[i].btn.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    const inst = currentInstant();
+    const ap = getParts(inst, selectedTz);
+    updatePin(inst, ap, offsetFromParts(ap, inst));
+    updateRing(inst);
+    if (pinnedTz) {
+      const pinnedCity = cards.filter(function (c) { return c.tz === pinnedTz; })[0];
+      els.announcer.textContent = pinnedCity ? pinnedCity.name + " pinned to chronometer." : "City pinned.";
+    } else {
+      els.announcer.textContent = "Pin released.";
+    }
+  }
+
+  function releasePin() {
+    if (!pinnedTz) return;
+    togglePin(pinnedTz);
+  }
+
+  function setFormat(h12) {
+    if (use12h === h12) return;
+    use12h = h12;
+    for (let i = 0; i < els.fmtButtons.length; i++) {
+      const btn = els.fmtButtons[i];
+      btn.setAttribute("aria-pressed", (btn.dataset.fmt === "12") === h12 ? "true" : "false");
+    }
+    render(currentInstant());
+  }
+
+  const cityOptions = [];
+
+  function refreshCityMenuZones() {
+    const now = new Date();
+    for (let i = 0; i < cityOptions.length; i++) {
+      const opt = cityOptions[i];
+      const p = getParts(now, opt.tz);
+      opt.zone.textContent = zoneLabel(offsetFromParts(p, now), opt.tz);
+    }
+  }
+
+  function openCityMenu() {
+    refreshCityMenuZones();
+    els.cityMenu.hidden = false;
+    els.citySelectBtn.setAttribute("aria-expanded", "true");
+    const current = cityOptions.filter(function (o) { return o.tz === selectedTz; })[0];
+    if (current) current.el.focus();
+  }
+
+  function closeCityMenu() {
+    els.cityMenu.hidden = true;
+    els.citySelectBtn.setAttribute("aria-expanded", "false");
+  }
+
+  function syncReferenceLabels() {
+    const city = getSelectedCity();
+    const now = new Date();
+    const off = offsetFromParts(getParts(now, selectedTz), now);
+    els.citySelectCode.textContent = city.code;
+    els.citySelectName.textContent = city.name.toUpperCase();
+    els.headRefNode.textContent = city.code + "_" + city.coords.split(" · ")[0];
+    els.scrubCityLabel.textContent = city.name.toUpperCase();
+    els.worldRefLabel.textContent = "PHASE DELTAS MEASURED FROM " + city.name.toUpperCase() + " [0°]";
+    els.footRefCity.textContent = city.name.toUpperCase();
+    els.footCoords.textContent = city.coords.replace(" · ", " // ");
+    els.eyebrowNode.textContent = city.name.toUpperCase() + " [" + zoneLabel(off, selectedTz) + "]";
+    els.heroCoords.textContent = city.coords + " · PRIMARY OBSERVATORY VECTOR";
+    for (let i = 0; i < cityOptions.length; i++) {
+      cityOptions[i].el.setAttribute("aria-selected", cityOptions[i].tz === selectedTz ? "true" : "false");
+    }
+    for (let i = 0; i < quickPinButtons.length; i++) {
+      quickPinButtons[i].btn.classList.toggle("is-primary", quickPinButtons[i].tz === selectedTz);
+    }
+  }
+
+  function setSelectedCity(tz) {
+    if (tz === selectedTz) return;
+    if (pinnedTz === tz) releasePin();
+    selectedTz = tz;
+    syncReferenceLabels();
+    setModeUI();
+    if (mode === "preview") {
+      enterPreview(+els.scrub.value);
+    } else {
+      render(new Date());
+    }
+    els.announcer.textContent = getSelectedCity().name + " is now the primary clock.";
+  }
+
+  (function buildCityMenu() {
+    for (let i = 0; i < CLOCK_CITIES.length; i++) {
+      const city = CLOCK_CITIES[i];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "city-option";
+      btn.setAttribute("role", "option");
+      btn.dataset.tz = city.tz;
+      btn.innerHTML = '<span class="opt-code">' + city.code + '</span><span class="opt-name">' + city.name + '<span class="opt-country">' + city.country + '</span></span><span class="opt-zone" data-zone>--</span>';
+      btn.addEventListener("click", function () {
+        setSelectedCity(city.tz);
+        closeCityMenu();
+        els.citySelectBtn.focus();
+      });
+      els.cityMenu.appendChild(btn);
+      cityOptions.push({ tz: city.tz, el: btn, zone: btn.querySelector("[data-zone]") });
+    }
+  })();
+
+  els.scrub.addEventListener("input", function () {
+    enterPreview(+els.scrub.value);
+  });
+
+  els.stepBackBtn.addEventListener("click", function () {
+    enterPreview(+els.scrub.value - 15);
+  });
+
+  els.stepFwdBtn.addEventListener("click", function () {
+    enterPreview(+els.scrub.value + 15);
+  });
+
+  els.liveBtn.addEventListener("click", goLive);
+  els.pinClose.addEventListener("click", releasePin);
+  els.scrollCue.addEventListener("click", function () {
+    document.getElementById("world").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  });
+
+  for (let i = 0; i < els.fmtButtons.length; i++) {
+    els.fmtButtons[i].addEventListener("click", function () {
+      setFormat(els.fmtButtons[i].dataset.fmt === "12");
+    });
+  }
+
+  els.citySelectBtn.addEventListener("click", function () {
+    if (els.cityMenu.hidden) openCityMenu();
+    else closeCityMenu();
+  });
+
+  els.citySelectBtn.addEventListener("keydown", function (event) {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      openCityMenu();
+    }
+  });
+
+  els.cityMenu.addEventListener("keydown", function (event) {
+    const items = cityOptions.map(function (o) { return o.el; });
+    const idx = items.indexOf(document.activeElement);
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      items[(idx + 1 + items.length) % items.length].focus();
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      items[(idx - 1 + items.length) % items.length].focus();
+    }
+  });
+
+  document.addEventListener("click", function (event) {
+    if (!els.citySelect.contains(event.target)) closeCityMenu();
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const target = event.target;
+    if (target && (target.isContentEditable || target.tagName === "TEXTAREA" || (target.tagName === "INPUT" && target.type === "text"))) return;
+    const key = event.key;
+    if (key === "l" || key === "L") {
+      event.preventDefault();
+      goLive();
+    } else if (key === "t" || key === "T") {
+      event.preventDefault();
+      setFormat(!use12h);
+    } else if (key === "c" || key === "C") {
+      event.preventDefault();
+      openCityMenu();
+    } else if (key === "Escape") {
+      if (!els.cityMenu.hidden) {
+        closeCityMenu();
+        els.citySelectBtn.focus();
+      } else {
+        releasePin();
+      }
+    }
+  });
+
+  let glowX = window.innerWidth / 2;
+  let glowY = window.innerHeight * 0.35;
+  let glowTargetX = glowX;
+  let glowTargetY = glowY;
+  let glowActive = false;
+
+  if (!reduceMotion) {
+    window.addEventListener("pointermove", function (event) {
+      if (event.pointerType === "touch") return;
+      glowTargetX = event.clientX;
+      glowTargetY = event.clientY;
+      if (!glowActive) {
+        glowActive = true;
+        els.cursorGlow.classList.add("on");
+      }
+    }, { passive: true });
+  }
+
+  let lastRingFrame = 0;
+
+  function frame() {
+    const now = new Date();
+    const instant = mode === "live" ? now : previewInstant;
+    if (instant) {
+      if (mode === "live" && now.getTime() - lastRingFrame >= 100) {
+        lastRingFrame = now.getTime();
+        updateRing(instant);
+      }
+      if (mode === "live") {
+        // Update 10Hz sub-second LED bar and .ms counter smoothly
+        const ms = now.getMilliseconds();
+        const tenth = Math.floor(ms / 100);
+        els.clockMs.textContent = "." + String(Math.floor(ms / 10)).padStart(2, "0");
+        for (let i = 0; i < 10; i++) {
+          els.subsecDots[i].className = i <= tenth ? "on" : "";
+        }
+        if (now.getSeconds() !== lastSecond) {
+          lastSecond = now.getSeconds();
+          render(now);
+        }
+      } else {
+        els.clockMs.textContent = ".00";
+      }
+    }
+    if (glowActive) {
+      glowX += (glowTargetX - glowX) * 0.08;
+      glowY += (glowTargetY - glowY) * 0.08;
+      els.cursorGlow.style.transform = "translate(" + glowX.toFixed(1) + "px, " + glowY.toFixed(1) + "px) translate(-50%, -50%)";
+    }
+    requestAnimationFrame(frame);
+  }
+
+  setModeUI();
+  syncReferenceLabels();
+  render(new Date());
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

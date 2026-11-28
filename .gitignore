@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Local tooling
+.vscode/
+.idea/
+*.code-workspace
+
+# OS junk
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs / temp
+*.log
+.env
+.env.*
+
+# Generated Lively project entry point
+wallpaper/rtech/lively/index.html
