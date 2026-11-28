@@ -44,7 +44,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Doto:wght@400;600;800&family=JetBrains+Mono:wght@300;400;500;600&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@300;400;500;600&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #030506;
@@ -1414,7 +1414,7 @@
     align-items: baseline;
     gap: 0.6rem;
     margin-right: 2.1rem;
-    font-family: "Doto", "Chakra Petch", monospace;
+    font-family: "Chakra Petch", monospace;
     font-size: clamp(1.35rem, 2.4vw, 2.1rem);
     font-weight: 800;
     line-height: 1;
@@ -2415,7 +2415,7 @@
             <span class="newswire-source" id="newsSource">BBC NEWS</span>
             <span class="newswire-speed" role="group" aria-label="Newswire speed">
               <button type="button" class="newswire-speed-btn" id="newsSlower" aria-label="Decrease newswire speed">−</button>
-              <span class="newswire-speed-value" id="newsSpeed" aria-live="polite">125</span>
+              <span class="newswire-speed-value" id="newsSpeed" aria-live="polite">200</span>
               <button type="button" class="newswire-speed-btn" id="newsFaster" aria-label="Increase newswire speed">+</button>
             </span>
             <span class="newswire-sync" id="newsSync">SYNC --:-- UTC</span>
@@ -3069,14 +3069,14 @@
     dpr: 1,
     feeds: [],
     rows: [],
-    speed: 125,
+    speed: 200,
     last: 0,
     raf: 0,
     hits: []
   };
 
   const WIRE_SPEED_MIN = 20;
-  const WIRE_SPEED_MAX = 300;
+  const WIRE_SPEED_MAX = 400;
   const WIRE_SPEED_STEP = 5;
 
   function buildAccessibleWire(feeds) {
@@ -3122,7 +3122,7 @@
     const rowHeight = height / activeFeeds.length;
     const fontSize = Math.max(40, Math.min(48, width * 0.046, rowHeight * 0.66));
     const tagSize = width < 720 ? 10 : 11;
-    const titleFont = '800 ' + fontSize.toFixed(1) + 'px "Doto", "Chakra Petch", monospace';
+    const titleFont = '600 ' + fontSize.toFixed(1) + 'px "Chakra Petch", "Segoe UI", sans-serif';
     const sourceFont = '600 ' + tagSize + 'px "JetBrains Mono", ui-monospace, monospace';
     const gap = 10;
     const margin = 34;
@@ -3220,23 +3220,39 @@
       ctx.rect(0, rowY, wire.width, rowHeight);
       ctx.clip();
 
+      const visible = [];
       const passes = Math.ceil(wire.width / row.stripWidth) + 2;
       for (let pass = 0; pass < passes; pass++) {
         let x = -row.offset + pass * row.stripWidth;
         for (let i = 0; i < row.caches.length; i++) {
           const item = row.caches[i];
           if (x + item.width > 0 && x < wire.width) {
-            ctx.drawImage(item.canvas, x, rowY, item.width, rowHeight);
-            wire.hits.push({
-              x1: x,
-              x2: x + item.width,
-              y1: rowY,
-              y2: rowY + rowHeight,
-              link: item.link
-            });
+            visible.push({ item: item, x: x });
           }
           x += item.width;
         }
+      }
+
+      // A restrained horizontal afterimage trail softens the leading edge at speed.
+      for (let i = 0; i < visible.length; i++) {
+        const entry = visible[i];
+        ctx.globalAlpha = 0.12;
+        ctx.drawImage(entry.item.canvas, entry.x + 4, rowY, entry.item.width, rowHeight);
+        ctx.globalAlpha = 0.05;
+        ctx.drawImage(entry.item.canvas, entry.x + 8, rowY, entry.item.width, rowHeight);
+      }
+      ctx.globalAlpha = 1;
+
+      for (let i = 0; i < visible.length; i++) {
+        const entry = visible[i];
+        ctx.drawImage(entry.item.canvas, entry.x, rowY, entry.item.width, rowHeight);
+        wire.hits.push({
+          x1: entry.x,
+          x2: entry.x + entry.item.width,
+          y1: rowY,
+          y2: rowY + rowHeight,
+          link: entry.item.link
+        });
       }
       ctx.restore();
 
@@ -3346,7 +3362,7 @@
     };
 
     if (document.fonts && document.fonts.load) {
-      document.fonts.load('800 30px "Doto"').then(buildOnce).catch(buildOnce);
+      document.fonts.load('600 40px "Chakra Petch"').then(buildOnce).catch(buildOnce);
       window.setTimeout(buildOnce, 900);
     } else {
       buildOnce();
