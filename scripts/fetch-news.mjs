@@ -5,10 +5,27 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const outputPath = path.resolve(__dirname, "..", "news.json");
 
-const FEEDS = [
-  { url: "https://feeds.bbci.co.uk/news/world/rss.xml", source: "BBC WORLD" },
-  { url: "https://feeds.bbci.co.uk/news/business/rss.xml", source: "BBC BUSINESS" },
-  { url: "https://feeds.bbci.co.uk/news/technology/rss.xml", source: "BBC TECH" }
+const GROUPS = [
+  {
+    id: "intl",
+    provider: "BBC News",
+    label: "WORLD",
+    limit: 10,
+    sources: [
+      { url: "https://feeds.bbci.co.uk/news/world/rss.xml", source: "BBC WORLD" },
+      { url: "https://feeds.bbci.co.uk/news/business/rss.xml", source: "BBC BUSINESS" },
+      { url: "https://feeds.bbci.co.uk/news/technology/rss.xml", source: "BBC TECH" }
+    ]
+  },
+  {
+    id: "ro",
+    provider: "DIGI24",
+    label: "ROMÂNIA",
+    limit: 10,
+    sources: [
+      { url: "https://www.digi24.ro/rss", source: "DIGI24" }
+    ]
+  }
 ];
 
 function stripCdata(value) {
@@ -66,20 +83,9 @@ async function fetchFeed(feed) {
   return parseItems(await response.text(), feed.source);
 }
 
-async function main() {
-  const all = [];
-  for (const feed of FEEDS) {
-    try {
-      const items = await fetchFeed(feed);
-      console.log(`${feed.source}: ${items.length} headlines`);
-      all.push(...items);
-    } catch (error) {
-      console.warn(`${feed.source}: ${error.message}`);
-    }
-  }
-
+function unique(items, limit) {
   const seen = new Set();
-  const items = all
+  return items
     .filter((item) => {
       const key = item.title.toLowerCase().replace(/\s+/g, " ").trim();
       if (seen.has(key)) return false;
@@ -87,10 +93,59 @@ async function main() {
       return true;
     })
     .sort((a, b) => new Date(b.published || 0) - new Date(a.published || 0))
-    .slice(0, 12);
+    .slice(0, limit);
+}
 
-  if (!items.length) {
-    if (fs.existsSync(outputPath)) {
+function readExisting() {
+  try {
+    return JSON.parse(fs.readFileSync(outputPath, "utf8"));
+  } catch (error) {
+    return null;
+  }
+}
+
+async function main() {
+  const existing = readExisting();
+  const existingFeeds = existing && Array.isArray(existing.feeds) ? existing.feeds : [];
+  const legacyItems = existing && Array.isArray(existing.items) ? existing.items : [];
+  const feeds = [];
+  let total = 0;
+
+  for (const group of GROUPS) {
+    const collected = [];
+    for (const source of group.sources) {
+      try {
+        const items = await fetchFeed(source);
+        console.log(`${source.source}: ${items.length} headlines`);
+        collected.push(...items);
+      } catch (error) {
+        console.warn(`${source.source}: ${error.message}`);
+      }
+    }
+
+    let items = unique(collected, group.limit);
+    if (!items.length) {
+      const previous = existingFeeds.find((feed) => feed.id === group.id);
+      if (previous && Array.isArray(previous.items) && previous.items.length) {
+        items = previous.items;
+        console.warn(`${group.provider}: using the previous edition.`);
+      } else if (group.id === "intl" && legacyItems.length) {
+        items = legacyItems;
+        console.warn(`${group.provider}: using the legacy items.`);
+      }
+    }
+
+    total += items.length;
+    feeds.push({
+      id: group.id,
+      provider: group.provider,
+      label: group.label,
+      items
+    });
+  }
+
+  if (!total) {
+    if (existing) {
       console.warn("No fresh headlines. Keeping existing news.json.");
       return;
     }
@@ -98,14 +153,14 @@ async function main() {
   }
 
   const payload = {
-    provider: "BBC News",
+    provider: feeds.map((feed) => feed.provider).join(" + "),
     updated: new Date().toISOString(),
     standby: false,
-    items
+    feeds
   };
 
   fs.writeFileSync(outputPath, JSON.stringify(payload, null, 2) + "\n", "utf8");
-  console.log(`Wrote ${items.length} headlines to ${outputPath}`);
+  console.log(`Wrote ${total} headlines across ${feeds.length} feeds to ${outputPath}`);
 }
 
 main().catch((error) => {

@@ -16,7 +16,7 @@ Meridian is a dependency-free web instrument. Pick any of nine clock nodes; the 
 - **Project telemetry HUD** — anchor azimuth, solar elevation, UTC reference, daylight progress, active observatories, and pinned phase delta.
 - **Pinned comparisons** — pin any observatory to plot its phase delta as a patina arc on the ring.
 - **Time-travel scrubber** — scrub or step through the selected city's 24-hour day.
-- **Newswire ticker** — an old-style dot-matrix headline feed (white headlines, red source tags) sourced from BBC World, Business, and Technology RSS.
+- **Newswire ticker** — two continuous dot-matrix lines: BBC World/Business/Technology and Romanian **DIGI24**, with white headlines and red source tags. The header **− / +** controls adjust the scroll speed in 5 px/s steps.
 - **12H / 24H**, keyboard shortcuts, responsive layout, reduced-motion support, and accessible live announcements.
 - **PWA-installable** — install it from Edge or Chrome, pin it to the taskbar, or add it to a phone home screen. Works offline after the first visit.
 - **No frameworks, no build step, no runtime dependencies.** The instrument is a single `index.html`; PWA support adds a manifest, icons, and a service worker.
@@ -70,9 +70,10 @@ The service worker caches the interface shell and the clock's assets. The clock 
 
 The strip above the temporal scrubber is a zero-config newswire. It intentionally has no Settings panel yet: the source and cadence are fixed.
 
-- **Source:** BBC World, BBC Business, and BBC Technology RSS feeds.
+- **Source:** BBC World, BBC Business, and BBC Technology RSS on the top line; Romanian **DIGI24** on the second line.
 - **Refresh:** the GitHub Pages workflow fetches the feeds every 30 minutes and writes a fresh `news.json` into the deployed artifact.
-- **Display:** double-height ticker; headline text is white in the **Doto** dot-matrix face, source tags and separators are signal red. It scrolls continuously, including on hover.
+- **Display:** two stacked canvas ticker rows; headline text is white in the **Doto** dot-matrix face, source tags and separators are signal red. It scrolls continuously, including on hover.
+- **Speed control:** the **−** and **+** buttons beside the provider names change the speed by **5 px/s** at a time.
 - **No API key, no CORS:** the fetch happens in GitHub Actions, not in the browser. Only headline, source, link, and timestamp are stored.
 - **Offline:** the service worker caches the last `news.json`, so the installed PWA keeps the previous edition when offline.
 

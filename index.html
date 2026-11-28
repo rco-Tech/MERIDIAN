@@ -1289,7 +1289,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
     padding: 0.4rem 0.9rem;
     border-bottom: 1px solid var(--line-soft);
     background: linear-gradient(90deg, rgba(217, 72, 60, 0.07), transparent 48%);
@@ -1325,18 +1326,61 @@
   .newswire-meta {
     display: inline-flex;
     align-items: center;
-    gap: 1.1rem;
+    flex-wrap: wrap;
+    gap: 0.7rem;
     white-space: nowrap;
   }
 
   .newswire-source { color: var(--signal); }
   .newswire-sync { color: var(--ink-faint); }
 
+  .newswire-speed {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22rem;
+  }
+
+  .newswire-speed-btn {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: rgba(243, 238, 228, 0.03);
+    color: var(--ink-dim);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color 0.18s var(--ease), color 0.18s var(--ease), background 0.18s var(--ease);
+  }
+
+  .newswire-speed-btn:hover,
+  .newswire-speed-btn:focus-visible {
+    border-color: var(--signal);
+    background: rgba(217, 72, 60, 0.1);
+    color: var(--ink);
+    outline: none;
+  }
+
+  .newswire-speed-value {
+    min-width: 2.3em;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.5rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
   .newswire-tape {
     position: relative;
     display: block;
     overflow: hidden;
-    height: 6.2rem;
+    height: 8.8rem;
     padding: 0;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
     mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
@@ -2149,7 +2193,7 @@
     .range-scale span:first-child { text-align: left; }
     .range-scale span:last-child { text-align: right; }
     .newswire-tape {
-      height: 7.2rem;
+      height: 10rem;
     }
     .newswire-item {
       font-size: 1.85rem;
@@ -2369,6 +2413,11 @@
           </span>
           <span class="newswire-meta">
             <span class="newswire-source" id="newsSource">BBC NEWS</span>
+            <span class="newswire-speed" role="group" aria-label="Newswire speed">
+              <button type="button" class="newswire-speed-btn" id="newsSlower" aria-label="Decrease newswire speed">−</button>
+              <span class="newswire-speed-value" id="newsSpeed" aria-live="polite">125</span>
+              <button type="button" class="newswire-speed-btn" id="newsFaster" aria-label="Increase newswire speed">+</button>
+            </span>
             <span class="newswire-sync" id="newsSync">SYNC --:-- UTC</span>
           </span>
         </div>
@@ -2633,6 +2682,9 @@
     newsAccessible: document.getElementById("newsAccessible"),
     newsSource: document.getElementById("newsSource"),
     newsSync: document.getElementById("newsSync"),
+    newsSpeed: document.getElementById("newsSpeed"),
+    newsSlower: document.getElementById("newsSlower"),
+    newsFaster: document.getElementById("newsFaster"),
     stepBackBtn: document.getElementById("stepBackBtn"),
     stepFwdBtn: document.getElementById("stepFwdBtn"),
     scrub: document.getElementById("scrub"),
@@ -3015,40 +3067,51 @@
     width: 0,
     height: 0,
     dpr: 1,
-    items: [],
-    caches: [],
-    stripWidth: 0,
-    offset: 0,
+    feeds: [],
+    rows: [],
     speed: 125,
     last: 0,
     raf: 0,
     hits: []
   };
 
-  function buildAccessibleWire(items) {
+  const WIRE_SPEED_MIN = 20;
+  const WIRE_SPEED_MAX = 300;
+  const WIRE_SPEED_STEP = 5;
+
+  function buildAccessibleWire(feeds) {
     if (!els.newsAccessible) return;
     els.newsAccessible.innerHTML = "";
-    const list = document.createElement("ul");
-    for (let i = 0; i < items.length; i++) {
-      const item = items[i];
-      const li = document.createElement("li");
-      const link = document.createElement("a");
-      link.href = item.link || "https://www.bbc.com/news";
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = (item.source ? item.source + ": " : "") + item.title;
-      li.appendChild(link);
-      list.appendChild(li);
+    for (let i = 0; i < feeds.length; i++) {
+      const feed = feeds[i];
+      const heading = document.createElement("p");
+      heading.textContent = (feed.label || feed.id).toUpperCase() + " // " + feed.provider.toUpperCase();
+      els.newsAccessible.appendChild(heading);
+      const list = document.createElement("ul");
+      for (let j = 0; j < feed.items.length; j++) {
+        const item = feed.items[j];
+        const li = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = item.link || "https://www.bbc.com/news";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = (item.source ? item.source + ": " : "") + item.title;
+        li.appendChild(link);
+        list.appendChild(li);
+      }
+      els.newsAccessible.appendChild(list);
     }
-    els.newsAccessible.appendChild(list);
   }
 
-  function buildWireCaches(items) {
+  function buildWireRows(feeds) {
     if (!els.newsCanvas) return false;
     const canvas = els.newsCanvas;
     const width = Math.round(canvas.clientWidth);
     const height = Math.round(canvas.clientHeight);
     if (width < 20 || height < 20) return false;
+
+    const activeFeeds = feeds.filter(function (feed) { return feed.items.length > 0; });
+    if (!activeFeeds.length) return false;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(width * dpr);
@@ -3056,7 +3119,8 @@
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const fontSize = Math.max(40, Math.min(48, width * 0.045));
+    const rowHeight = height / activeFeeds.length;
+    const fontSize = Math.max(40, Math.min(48, width * 0.046, rowHeight * 0.66));
     const tagSize = width < 720 ? 10 : 11;
     const titleFont = '800 ' + fontSize.toFixed(1) + 'px "Doto", "Chakra Petch", monospace';
     const sourceFont = '600 ' + tagSize + 'px "JetBrains Mono", ui-monospace, monospace';
@@ -3065,85 +3129,120 @@
     const tagPadding = 6;
     const tagHeight = tagSize + 8;
     const measure = document.createElement("canvas").getContext("2d");
-    const caches = [];
-    let stripWidth = 0;
+    const previousOffsets = new Map(wire.rows.map(function (row) { return [row.id, row.offset]; }));
+    const rows = [];
 
-    for (let i = 0; i < items.length; i++) {
-      const item = items[i];
-      const source = (item.source || "WIRE").toUpperCase();
+    for (let f = 0; f < activeFeeds.length; f++) {
+      const feed = activeFeeds[f];
+      const caches = [];
+      let stripWidth = 0;
 
-      measure.font = sourceFont;
-      const tagWidth = Math.ceil(measure.measureText(source).width) + tagPadding * 2;
-      measure.font = titleFont;
-      const titleWidth = Math.ceil(measure.measureText(item.title).width);
-      const itemWidth = tagWidth + gap + titleWidth + margin;
+      for (let i = 0; i < feed.items.length; i++) {
+        const item = feed.items[i];
+        const source = (item.source || "WIRE").toUpperCase();
 
-      const cache = document.createElement("canvas");
-      cache.width = Math.ceil(itemWidth * dpr);
-      cache.height = Math.ceil(height * dpr);
-      const c = cache.getContext("2d");
-      c.scale(dpr, dpr);
-      c.textBaseline = "middle";
-      const midY = height / 2;
-      const tagY = Math.round(midY - tagHeight / 2);
+        measure.font = sourceFont;
+        const tagWidth = Math.ceil(measure.measureText(source).width) + tagPadding * 2;
+        measure.font = titleFont;
+        const titleWidth = Math.ceil(measure.measureText(item.title).width);
+        const itemWidth = tagWidth + gap + titleWidth + margin;
 
-      c.font = sourceFont;
-      c.fillStyle = "rgba(217, 72, 60, 0.08)";
-      c.strokeStyle = "rgba(217, 72, 60, 0.42)";
-      c.lineWidth = 1;
-      if (c.roundRect) {
-        c.beginPath();
-        c.roundRect(1, tagY, tagWidth - 2, tagHeight, 2);
-        c.fill();
-        c.stroke();
-      } else {
-        c.fillRect(1, tagY, tagWidth - 2, tagHeight);
+        const cache = document.createElement("canvas");
+        cache.width = Math.ceil(itemWidth * dpr);
+        cache.height = Math.ceil(rowHeight * dpr);
+        const c = cache.getContext("2d");
+        c.scale(dpr, dpr);
+        c.textBaseline = "middle";
+        const midY = rowHeight / 2;
+        const tagY = Math.round(midY - tagHeight / 2);
+
+        c.font = sourceFont;
+        c.fillStyle = "rgba(217, 72, 60, 0.08)";
+        c.strokeStyle = "rgba(217, 72, 60, 0.42)";
+        c.lineWidth = 1;
+        if (c.roundRect) {
+          c.beginPath();
+          c.roundRect(1, tagY, tagWidth - 2, tagHeight, 2);
+          c.fill();
+          c.stroke();
+        } else {
+          c.fillRect(1, tagY, tagWidth - 2, tagHeight);
+        }
+        c.fillStyle = "#d9483c";
+        c.fillText(source, tagPadding, midY + 0.5);
+
+        c.font = titleFont;
+        c.fillStyle = "#f3eee4";
+        c.fillText(item.title, tagWidth + gap, midY + 1);
+
+        caches.push({
+          canvas: cache,
+          width: itemWidth,
+          link: item.link || "https://www.bbc.com/news",
+          title: item.title
+        });
+        stripWidth += itemWidth;
       }
-      c.fillStyle = "#d9483c";
-      c.fillText(source, tagPadding, midY + 0.5);
 
-      c.font = titleFont;
-      c.fillStyle = "#f3eee4";
-      c.fillText(item.title, tagWidth + gap, midY + 1);
-
-      caches.push({
-        canvas: cache,
-        width: itemWidth,
-        link: item.link || "https://www.bbc.com/news",
-        title: item.title
+      rows.push({
+        id: feed.id,
+        provider: feed.provider,
+        label: feed.label,
+        caches: caches,
+        stripWidth: stripWidth,
+        offset: previousOffsets.get(feed.id) || 0
       });
-      stripWidth += itemWidth;
     }
 
-    if (!caches.length) return false;
     wire.canvas = canvas;
     wire.ctx = ctx;
     wire.width = width;
     wire.height = height;
     wire.dpr = dpr;
-    wire.items = items;
-    wire.caches = caches;
-    wire.stripWidth = stripWidth;
+    wire.feeds = activeFeeds;
+    wire.rows = rows;
     wire.hits = [];
     return true;
   }
 
   function drawWire() {
-    if (!wire.ctx || !wire.stripWidth) return;
+    if (!wire.ctx || !wire.rows.length) return;
     const ctx = wire.ctx;
+    const rowHeight = wire.height / wire.rows.length;
     ctx.clearRect(0, 0, wire.width, wire.height);
     wire.hits = [];
 
-    const passes = Math.ceil(wire.width / wire.stripWidth) + 2;
-    for (let pass = 0; pass < passes; pass++) {
-      let x = -wire.offset + pass * wire.stripWidth;
-      for (let i = 0; i < wire.caches.length; i++) {
-        const item = wire.caches[i];
-        if (x + item.width > 0 && x < wire.width) {
-          ctx.drawImage(item.canvas, x, 0, item.width, wire.height);
-          wire.hits.push({ x1: x, x2: x + item.width, link: item.link });
+    for (let rowIndex = 0; rowIndex < wire.rows.length; rowIndex++) {
+      const row = wire.rows[rowIndex];
+      const rowY = rowIndex * rowHeight;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, rowY, wire.width, rowHeight);
+      ctx.clip();
+
+      const passes = Math.ceil(wire.width / row.stripWidth) + 2;
+      for (let pass = 0; pass < passes; pass++) {
+        let x = -row.offset + pass * row.stripWidth;
+        for (let i = 0; i < row.caches.length; i++) {
+          const item = row.caches[i];
+          if (x + item.width > 0 && x < wire.width) {
+            ctx.drawImage(item.canvas, x, rowY, item.width, rowHeight);
+            wire.hits.push({
+              x1: x,
+              x2: x + item.width,
+              y1: rowY,
+              y2: rowY + rowHeight,
+              link: item.link
+            });
+          }
+          x += item.width;
         }
-        x += item.width;
+      }
+      ctx.restore();
+
+      if (rowIndex > 0) {
+        ctx.fillStyle = "rgba(243, 238, 228, 0.06)";
+        ctx.fillRect(0, rowY, wire.width, 1);
       }
     }
   }
@@ -3152,8 +3251,11 @@
     if (!wire.last) wire.last = timestamp;
     const delta = Math.min(0.05, (timestamp - wire.last) / 1000);
     wire.last = timestamp;
-    wire.offset += wire.speed * delta;
-    if (wire.offset >= wire.stripWidth) wire.offset %= wire.stripWidth;
+    for (let i = 0; i < wire.rows.length; i++) {
+      const row = wire.rows[i];
+      row.offset += wire.speed * delta;
+      if (row.offset >= row.stripWidth) row.offset %= row.stripWidth;
+    }
     drawWire();
     wire.raf = requestAnimationFrame(wireFrame);
   }
@@ -3161,7 +3263,9 @@
   function startWire(resetOffset) {
     if (wire.raf) cancelAnimationFrame(wire.raf);
     wire.last = 0;
-    if (resetOffset !== false) wire.offset = 0;
+    if (resetOffset !== false) {
+      for (let i = 0; i < wire.rows.length; i++) wire.rows[i].offset = 0;
+    }
     drawWire();
     wire.raf = requestAnimationFrame(wireFrame);
   }
@@ -3172,25 +3276,53 @@
     if (y < 0 || y > rect.height) return null;
     for (let i = 0; i < wire.hits.length; i++) {
       const hit = wire.hits[i];
-      if (x >= hit.x1 && x <= hit.x2) return hit.link;
+      if (x >= hit.x1 && x <= hit.x2 && y >= hit.y1 && y <= hit.y2) return hit.link;
     }
     return null;
   }
 
+  function adjustWireSpeed(delta) {
+    wire.speed = Math.min(WIRE_SPEED_MAX, Math.max(WIRE_SPEED_MIN, wire.speed + delta));
+    if (els.newsSpeed) els.newsSpeed.textContent = String(wire.speed);
+    if (els.announcer) els.announcer.textContent = "Newswire speed " + wire.speed + " pixels per second.";
+  }
+
   function renderNewswire(data) {
     if (!els.newsCanvas) return;
-    const items = (data.items || []).filter(function (item) {
-      return item && item.title;
-    }).slice(0, 12);
 
-    if (!items.length) {
+    let feeds = Array.isArray(data.feeds) ? data.feeds : [];
+    if (!feeds.length && Array.isArray(data.items)) {
+      feeds = [{
+        id: "intl",
+        provider: data.provider || "BBC NEWS",
+        label: "WORLD",
+        items: data.items
+      }];
+    }
+    feeds = feeds.map(function (feed) {
+      return {
+        id: feed.id || "feed",
+        provider: feed.provider || "WIRE",
+        label: feed.label || "WIRE",
+        items: (feed.items || []).filter(function (item) {
+          return item && item.title;
+        }).slice(0, 10)
+      };
+    }).filter(function (feed) {
+      return feed.items.length > 0;
+    });
+
+    if (!feeds.length) {
       els.newsLoading.hidden = false;
       els.newsLoading.textContent = "WIRE FEED EMPTY // AWAITING NEXT EDITION";
       return;
     }
 
-    const provider = data.standby ? "WIRE STANDBY" : (data.provider || "BBC NEWS");
+    const provider = data.standby ? "WIRE STANDBY" : feeds.map(function (feed) {
+      return feed.provider;
+    }).join(" + ");
     els.newsSource.textContent = provider.toUpperCase();
+    if (els.newsSpeed) els.newsSpeed.textContent = String(wire.speed);
 
     if (data.standby) {
       els.newsSync.textContent = "AWAITING SYNC";
@@ -3202,14 +3334,15 @@
       }
     }
 
-    buildAccessibleWire(items);
+    buildAccessibleWire(feeds);
     els.newsLoading.hidden = true;
+    wire.feeds = feeds;
 
     let built = false;
     const buildOnce = function () {
       if (built) return;
       built = true;
-      if (buildWireCaches(items)) startWire();
+      if (buildWireRows(feeds)) startWire(true);
     };
 
     if (document.fonts && document.fonts.load) {
@@ -3643,16 +3776,24 @@
 
     let wireResizeTimer = 0;
     window.addEventListener("resize", function () {
-      if (!wire.items.length) return;
+      if (!wire.feeds.length) return;
       window.clearTimeout(wireResizeTimer);
       wireResizeTimer = window.setTimeout(function () {
-        const previousOffset = wire.offset;
-        if (buildWireCaches(wire.items)) {
-          wire.offset = wire.stripWidth ? previousOffset % wire.stripWidth : 0;
-          startWire(false);
-        }
+        if (buildWireRows(wire.feeds)) startWire(false);
       }, 180);
     }, { passive: true });
+  }
+
+  if (els.newsSlower) {
+    els.newsSlower.addEventListener("click", function () {
+      adjustWireSpeed(-WIRE_SPEED_STEP);
+    });
+  }
+
+  if (els.newsFaster) {
+    els.newsFaster.addEventListener("click", function () {
+      adjustWireSpeed(WIRE_SPEED_STEP);
+    });
   }
 
   let deferredInstallPrompt = null;
