@@ -72,7 +72,7 @@ The strip above the temporal scrubber is a zero-config newswire. It intentionall
 
 - **Source:** BBC World, BBC Business, and BBC Technology RSS feeds.
 - **Refresh:** the GitHub Pages workflow fetches the feeds every 30 minutes and writes a fresh `news.json` into the deployed artifact.
-- **Display:** headline text is white in the **Doto** dot-matrix face; source tags and separators are signal red. The ticker pauses on hover.
+- **Display:** double-height ticker; headline text is white in the **Doto** dot-matrix face, source tags and separators are signal red. It scrolls continuously, including on hover.
 - **No API key, no CORS:** the fetch happens in GitHub Actions, not in the browser. Only headline, source, link, and timestamp are stored.
 - **Offline:** the service worker caches the last `news.json`, so the installed PWA keeps the previous edition when offline.
 
