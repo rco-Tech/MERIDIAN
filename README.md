@@ -44,7 +44,9 @@ No install step is required. Google Fonts are loaded from the network; the page 
 
 ## Install as an app (PWA)
 
-Meridian ships with a web app manifest, PNG icons, and a service worker.
+Meridian ships with a web app manifest, PNG icons, and a service worker. Install it from the **GitHub Pages URL** — the `github.com` repository page itself is source code, not an installable app.
+
+Use **https://rco-tech.github.io/MERIDIAN/**.
 
 ### Windows / macOS / Linux
 
