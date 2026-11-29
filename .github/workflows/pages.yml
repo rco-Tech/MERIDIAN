@@ -5,7 +5,9 @@ on:
     branches:
       - main
   schedule:
-    - cron: "*/15 * * * *"
+    # Every 15 minutes, offset from the hour: GitHub drops scheduled slots at
+    # :00/:15/:30/:45 when Actions is busy.
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
 permissions:

@@ -1369,6 +1369,14 @@
     animation: pulse 2.2s infinite;
   }
 
+  /* A published edition older than 45 minutes is flagged, not sold as LIVE. */
+  .newswire.is-stale .newswire-dot {
+    background: var(--copper);
+    box-shadow: 0 0 8px var(--copper-glow);
+    animation: none;
+  }
+  .newswire.is-stale #newsState { color: var(--copper); }
+
   .newswire-meta {
     display: inline-flex;
     align-items: center;
@@ -2464,7 +2472,7 @@
         <div class="newswire-head">
           <span class="newswire-kicker">
             <span class="newswire-dot" aria-hidden="true"></span>
-            NEWSWIRE <span class="slash">//</span> LIVE
+            NEWSWIRE <span class="slash">//</span> <span id="newsState">SYNCING</span>
           </span>
           <span class="newswire-meta">
             <span class="newswire-source" id="newsSource">BBC NEWS</span>
@@ -2735,8 +2743,10 @@
     newsCanvas: document.getElementById("newsCanvas"),
     newsLoading: document.getElementById("newsLoading"),
     newsAccessible: document.getElementById("newsAccessible"),
+    newswire: document.getElementById("newswire"),
     newsSource: document.getElementById("newsSource"),
     newsSync: document.getElementById("newsSync"),
+    newsState: document.getElementById("newsState"),
     newsSpeed: document.getElementById("newsSpeed"),
     newsSlower: document.getElementById("newsSlower"),
     newsFaster: document.getElementById("newsFaster"),
@@ -3129,6 +3139,30 @@
     return String(date.getUTCHours()).padStart(2, "0") + ":" + String(date.getUTCMinutes()).padStart(2, "0");
   }
 
+  const NEWS_STALE_MS = 45 * 60 * 1000;
+
+  function newsAgeLabel(ms) {
+    const minutes = Math.max(1, Math.floor(ms / 60000));
+    if (minutes < 60) return minutes + "M";
+    const hours = Math.floor(minutes / 60);
+    return hours < 24 ? hours + "H" : Math.floor(hours / 24) + "D";
+  }
+
+  // Keep the header honest: LIVE only while the published edition is recent.
+  function updateNewsFreshness(updatedAt) {
+    const updated = updatedAt ? new Date(updatedAt) : null;
+    if (!updated || isNaN(updated.getTime())) {
+      if (els.newsState) els.newsState.textContent = "STANDBY";
+      if (els.newswire) els.newswire.classList.remove("is-stale");
+      return null;
+    }
+    const age = Math.max(0, Date.now() - updated.getTime());
+    const stale = age > NEWS_STALE_MS;
+    if (els.newsState) els.newsState.textContent = stale ? "STALE " + newsAgeLabel(age) : "LIVE";
+    if (els.newswire) els.newswire.classList.toggle("is-stale", stale);
+    return { updated, age, stale };
+  }
+
   const wire = {
     canvas: null,
     ctx: null,
@@ -3142,7 +3176,9 @@
     raf: 0,
     hits: [],
     signature: "",
-    hasRendered: false
+    hasRendered: false,
+    updated: null,
+    hasData: false
   };
 
   const WIRE_SPEED_MIN = 20;
@@ -3405,6 +3441,9 @@
       return;
     }
 
+    wire.updated = data.standby ? null : (data.updated || null);
+    wire.hasData = true;
+
     const provider = data.standby ? "WIRE STANDBY" : feeds.map(function (feed) {
       return feed.provider;
     }).join(" + ");
@@ -3413,11 +3452,13 @@
 
     if (data.standby) {
       els.newsSync.textContent = "AWAITING SYNC";
+      updateNewsFreshness(null);
     } else if (data.updated) {
-      const updated = new Date(data.updated);
-      if (!isNaN(updated.getTime())) {
-        const stale = Date.now() - updated.getTime() > 2 * 60 * 60 * 1000;
-        els.newsSync.textContent = (stale ? "LAST SYNC " : "SYNC ") + formatWireTime(updated) + " UTC";
+      const freshness = updateNewsFreshness(data.updated);
+      if (freshness) {
+        els.newsSync.textContent = (freshness.stale ? "LAST SYNC " : "SYNC ") +
+          formatWireTime(freshness.updated) + " UTC" +
+          (freshness.stale ? " · " + newsAgeLabel(freshness.age) + " AGO" : "");
       }
     }
 
@@ -3468,10 +3509,13 @@
     } catch (error) {
       if (wire.rows.length) {
         els.newsSync.textContent = "SYNC OFFLINE";
+        updateNewsFreshness(wire.updated);
         return;
       }
       els.newsSource.textContent = "WIRE OFFLINE";
       els.newsSync.textContent = "NO SYNC";
+      if (els.newsState) els.newsState.textContent = "OFFLINE";
+      if (els.newswire) els.newswire.classList.add("is-stale");
       els.newsLoading.hidden = false;
       els.newsLoading.textContent = "WIRE FEED UNAVAILABLE // CHECK CONNECTION";
     }
@@ -4071,6 +4115,11 @@
   window.setInterval(function () {
     if (document.visibilityState === "visible") loadNewswire();
   }, NEWS_REFRESH_MS);
+
+  // Age the edition label even if the poll cannot reach the network.
+  window.setInterval(function () {
+    if (wire.hasData) updateNewsFreshness(wire.updated);
+  }, 60 * 1000);
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) loadNewswire();
   });
