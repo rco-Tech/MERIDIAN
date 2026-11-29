@@ -18,6 +18,7 @@ Meridian is a dependency-free web instrument. Pick any of nine clock nodes; the 
 - **Time-travel scrubber** — scrub or step through the selected city's 24-hour day.
 - **Newswire ticker** — two continuous solid-type lines: BBC World/Business/Technology and Romanian **DIGI24**, with white headlines and red source tags. The header **− / +** controls adjust the scroll speed in 5 px/s steps (default 200, up to 400).
 - **Phone layout** — two-row header, an oversized LED clock with a numeric seconds readout beside a 60-segment strip, and the newswire/scrubber docked at the bottom of the first screen. Compare deltas are hidden in portrait.
+- **2K / large-screen scale** — from 1600px wide, the layout expands to 1800px and the ring, stage, clock card and newswire scale together, so the clock card sits inside the orbital ring instead of overhanging it.
 - **12H / 24H**, keyboard shortcuts, responsive layout, reduced-motion support, and accessible live announcements.
 - **PWA-installable** — install it from Edge or Chrome, pin it to the taskbar, or add it to a phone home screen. Works offline after the first visit.
 - **No frameworks, no build step, no runtime dependencies.** The instrument is a single `index.html`; PWA support adds a manifest, icons, and a service worker.
@@ -45,6 +46,17 @@ npx serve .
 Then visit <http://localhost:8080>.
 
 No install step is required. Google Fonts are loaded from the network; the page falls back to system fonts when offline.
+
+## TV / webOS startup page
+
+The [`tv/`](tv/) folder contains a 1920×1080 build for LG webOS televisions: the chronometer and newswire from the main page, plus a bottom dock for installed apps and TV settings. It uses local fonts, Magic Remote navigation, and can be packaged as a webOS app (`com.rco.meridian.tv`).
+
+```powershell
+npm run tv       # serve it on the LAN for the TV browser
+npm run tv:ipk   # build dist/com.rco.meridian.tv_1.0.0_all.ipk
+```
+
+See [`TV-SETUP.md`](TV-SETUP.md) for the TV install, startup, and debloat notes.
 
 ## Install as an app (PWA)
 

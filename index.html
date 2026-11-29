@@ -2252,6 +2252,34 @@
 
     .quick-pin-bar { display: none; }
   }
+
+  /* ==========================================================================
+     LARGE DESKTOPS / 2K: SCALE THE WHOLE ORBITAL COMPOSITION
+     The ring is the sizing key: stage, clock card and foot all follow it, so
+     the clock sits inside the circle instead of hanging over its sides.
+     ========================================================================== */
+  @media (min-width: 1600px) and (min-height: 820px) {
+    :root {
+      font-size: 18px;
+      --ring-size: min(46vw, 76vh, 900px);
+    }
+    .site-head,
+    .hero { width: min(1800px, 100%); }
+    .hero-stage {
+      grid-template-columns: 280px 1fr 280px;
+      min-height: var(--ring-size);
+    }
+    .hero-ring { width: var(--ring-size); }
+    .dot-hm-svg {
+      width: clamp(455px, calc(var(--ring-size) - 200px), 620px);
+    }
+    .hero-foot { width: min(1500px, 100%); }
+    .quick-pin-bar { width: 13.5rem; }
+    .qp-btn {
+      font-size: 0.68rem;
+      padding: 0.3rem 0.6rem;
+    }
+  }
 </style>
 </head>
 <body>
