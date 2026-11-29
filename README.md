@@ -13,8 +13,8 @@ Meridian is a dependency-free web instrument. Pick any of nine clock nodes; the 
 - **7×9 LED dot-matrix clock** — hours, minutes, and seconds rendered from a custom bitmap font.
 - **Selectable primary city** — London, Los Angeles, New York, São Paulo, Bucharest, Dubai, Mumbai, Tokyo, and Sydney.
 - **Orbital chronometer ring** — 24-hour arc, 60-second dot ring, cardinal azimuth ticks, and a live reticle.
-- **Project telemetry HUD** — anchor azimuth, solar elevation, UTC reference, daylight progress, active observatories, and pinned phase delta.
-- **Pinned comparisons** — pin any observatory to plot its phase delta as a patina arc on the ring.
+- **Project telemetry HUD** — anchor azimuth, solar elevation, UTC reference, daylight progress, active observatories, and pinned phase delta, each with a hover/focus explanation. The header **REF_NODE**, **EPOCH**, and **SOLAR_CYCLE** readouts carry the same popups.
+- **Pinned comparisons** — a compact 4×2 **COMPARE_DELTA** pad under the clock sits inside the ring; pin any observatory to plot its phase delta as a patina arc on the ring.
 - **Time-travel scrubber** — scrub or step through the selected city's 24-hour day.
 - **Newswire ticker** — two continuous solid-type lines: BBC World/Business/Technology and Romanian **DIGI24**, with white headlines and red source tags. The header **− / +** controls adjust the scroll speed in 5 px/s steps (default 200, up to 400).
 - **Phone layout** — two-row header, a one-line clock with a 60-segment seconds strip in place of the orbital ring, and a compact scrubber. Compare deltas are hidden in portrait.

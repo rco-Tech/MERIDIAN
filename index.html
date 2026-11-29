@@ -326,6 +326,38 @@
   .head-center .val-copper {
     color: var(--copper);
   }
+  .head-stat {
+    position: relative;
+    display: inline-block;
+    cursor: help;
+    outline: none;
+  }
+  .head-stat:focus-visible {
+    box-shadow: 0 0 0 1px rgba(227, 154, 103, 0.5);
+    border-radius: 2px;
+  }
+
+  /* Header popups drop below the bar, centred on their stat. */
+  .head-center .telem-tip {
+    top: calc(100% + 12px);
+    left: 50%;
+    right: auto;
+    width: 236px;
+    transform: translateX(-50%) translateY(-6px);
+  }
+  .head-center .telem-tip::before {
+    top: -4px;
+    left: 50%;
+    right: auto;
+    border-width: 1px 0 0 1px;
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .head-stat:hover .telem-tip,
+  .head-stat:focus-visible .telem-tip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+  }
 
   .head-right {
     display: flex;
@@ -1158,19 +1190,21 @@
 
   /* Quick-Pin Observatory Selector Bar in Hero */
   .quick-pin-bar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 0.38rem;
-    margin-top: 0.95rem;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.32rem 0.34rem;
+    width: min(100%, 11.5rem);
+    margin: 0.95rem auto 0;
   }
   .quick-pin-lbl {
+    grid-column: 1 / -1;
+    justify-self: center;
     font-size: 0.52rem;
     letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--ink-faint);
-    margin-right: 0.35rem;
+    margin: 0 0 0.08rem;
+    white-space: nowrap;
   }
   .qp-btn {
     appearance: none;
@@ -2160,10 +2194,19 @@
     </div>
   </div>
 
-  <div class="head-center" aria-hidden="true">
-    <span>REF_NODE: <b id="headRefNode">LDN_51.5074°N</b></span>
-    <span>EPOCH: <b id="headEpoch">0000000000</b></span>
-    <span>SOLAR_CYCLE: <b class="val-copper" id="headDayPct">00.0%</b></span>
+  <div class="head-center">
+    <span class="head-stat" tabindex="0">
+      REF_NODE: <b id="headRefNode">LDN_51.5074°N</b>
+      <span class="telem-tip head-tip" role="tooltip"><b>Reference node</b><br>Three-letter code and latitude of the primary clock city. The solar model and every phase delta on the page are computed from this node; change it with CLOCK_NODE.</span>
+    </span>
+    <span class="head-stat" tabindex="0">
+      EPOCH: <b id="headEpoch">0000000000</b>
+      <span class="telem-tip head-tip" role="tooltip"><b>Unix epoch</b><br>Seconds elapsed since 1970-01-01 00:00 UTC for the instant on screen. Every city shares this timestamp; in preview it follows the time-travel scrubber.</span>
+    </span>
+    <span class="head-stat" tabindex="0">
+      SOLAR_CYCLE: <b class="val-copper" id="headDayPct">00.0%</b>
+      <span class="telem-tip head-tip" role="tooltip"><b>Solar cycle</b><br>Share of the selected node's local 24-hour day that has elapsed: 0% at local midnight, 100% at the next. The same measure is shown as DAYLIGHT_PROGRESS below.</span>
+    </span>
   </div>
 
   <div class="head-right">
