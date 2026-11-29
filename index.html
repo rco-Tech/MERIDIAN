@@ -922,6 +922,9 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Large numeric seconds, used only by the portrait phone clock. */
+  .sec-num { display: none; }
+
   .ampm-badge {
     padding: 0.14rem 0.38rem;
     border: 1px solid rgba(227, 154, 103, 0.4);
@@ -2170,8 +2173,75 @@
     .foot-drag { margin-left: 0; }
   }
 
-  /* Portrait phones: compare deltas move out of the hero */
+  /* ==========================================================================
+     PORTRAIT PHONES: OVERSIZED CLOCK, NEWSWIRE DOCKED LOW
+     ========================================================================== */
   @media (max-width: 720px) and (orientation: portrait) {
+    /* Fill the first screen, then push the foot to the bottom edge. */
+    .hero {
+      min-height: calc(100svh - 5.4rem);
+      justify-content: space-between;
+    }
+    .hero-copy { width: 100%; }
+    .hero-axis { display: block; }
+
+    /* Two-row clock card: full-width LED hours/minutes above a seconds rail. */
+    .dot-clock-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "hm hm"
+        "strip num";
+      align-items: center;
+      gap: 0.5rem 0.55rem;
+      padding: 0.65rem 0.55rem 0.7rem;
+    }
+    .dot-clock-wrap > .dot-clock-svg-group {
+      grid-area: hm;
+      justify-self: center;
+      width: min(100%, 30rem);
+    }
+    .dot-hm-svg { width: 100%; max-width: 100%; }
+
+    /* Replace the seconds matrix with a large numeral beside the 60-cell rail. */
+    .dot-sec-col { display: contents; }
+    .dot-sec-col > .dot-clock-svg-group,
+    .dot-sec-col > .subsec-dots,
+    .dot-sec-col > .pulse-row { display: none; }
+    .dot-sec-col > .sec-telem-row {
+      grid-area: num;
+      width: auto;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .dot-sec-col > .sec-telem-row > span:first-child { display: none; }
+    .sec-num {
+      display: inline-flex;
+      align-items: baseline;
+      font-family: var(--font-tech);
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: var(--copper);
+      font-variant-numeric: tabular-nums;
+    }
+    .sec-num::after {
+      content: "s";
+      margin-left: 0.12em;
+      font-family: var(--font-mono);
+      font-size: 0.5em;
+      letter-spacing: 0.1em;
+      color: var(--ink-faint);
+    }
+    .sec-strip {
+      grid-area: strip;
+      width: 100%;
+      height: 6px;
+      margin: 0;
+    }
+
     .quick-pin-bar { display: none; }
   }
 </style>
@@ -2328,6 +2398,7 @@
               <div class="dot-sec-col">
                 <div class="sec-telem-row">
                   <span>SEC_MTX</span>
+                  <span class="sec-num" id="secNum" aria-hidden="true">00</span>
                   <span class="ampm-badge" id="clockSuffix" hidden>AM</span>
                 </div>
                 <div class="dot-clock-svg-group">
@@ -2675,6 +2746,7 @@
     clock: document.getElementById("heroClock"),
     clockMs: document.getElementById("clockMs"),
     clockSuffix: document.getElementById("clockSuffix"),
+    secNum: document.getElementById("secNum"),
     dotHmSvg: document.getElementById("dotHmSvg"),
     dotSecSvg: document.getElementById("dotSecSvg"),
     subsecDots: Array.prototype.slice.call(document.querySelectorAll("#subsecDots span")),
@@ -3494,6 +3566,7 @@
 
     renderDotDigit7x9(secDigitsCells[0], t.ss[0], "led-cell-sec");
     renderDotDigit7x9(secDigitsCells[1], t.ss[1], "led-cell-sec");
+    if (els.secNum) els.secNum.textContent = t.ss;
 
     // Pulse colon on even/odd seconds
     const secInt = +t.ss;
