@@ -17,6 +17,7 @@ Meridian is a dependency-free web instrument. Pick any of nine clock nodes; the 
 - **Pinned comparisons** — pin any observatory to plot its phase delta as a patina arc on the ring.
 - **Time-travel scrubber** — scrub or step through the selected city's 24-hour day.
 - **Newswire ticker** — two continuous solid-type lines: BBC World/Business/Technology and Romanian **DIGI24**, with white headlines and red source tags. The header **− / +** controls adjust the scroll speed in 5 px/s steps (default 200, up to 400).
+- **Phone layout** — two-row header, a one-line clock with a 60-segment seconds strip in place of the orbital ring, and a compact scrubber. Compare deltas are hidden in portrait.
 - **12H / 24H**, keyboard shortcuts, responsive layout, reduced-motion support, and accessible live announcements.
 - **PWA-installable** — install it from Edge or Chrome, pin it to the taskbar, or add it to a phone home screen. Works offline after the first visit.
 - **No frameworks, no build step, no runtime dependencies.** The instrument is a single `index.html`; PWA support adds a manifest, icons, and a service worker.

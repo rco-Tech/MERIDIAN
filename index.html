@@ -919,6 +919,8 @@
     box-shadow: 0 0 6px var(--copper-glow);
   }
 
+  .sec-strip { display: none; }
+
   /* SVG Dot-Matrix LED cell styling */
   .led-cell {
     fill: var(--dot-off);
@@ -1553,6 +1555,8 @@
     color: var(--ink-dim);
   }
 
+  .range-scale em { font-style: normal; }
+
   .scroll-cue {
     appearance: none;
     display: inline-flex;
@@ -1994,59 +1998,124 @@
   }
 
   @media (max-width: 720px) {
+    /* Header: two rows: brand + live state, then clock node + format */
     .site-head {
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "brand live" "node format";
+      align-items: center;
+      gap: 0.55rem 0.6rem;
+      padding: 0.6rem var(--pad) 0.5rem;
     }
-    .head-right {
-      flex: 1 1 100%;
-      flex-wrap: wrap;
+    .head-center { display: none; }
+    .head-right { display: contents; }
+    .wordmark-block { grid-area: brand; }
+    .brand-mark,
+    .wordmark-sub { display: none; }
+    .wordmark { font-size: 1.2rem; letter-spacing: 0.2em; }
+    .live-pill {
+      grid-area: live;
+      padding: 0.34rem 0.6rem;
+      font-size: 0.56rem;
+      letter-spacing: 0.14em;
+    }
+    .city-select { grid-area: node; min-width: 0; }
+    .city-select-btn { width: 100%; min-width: 0; padding: 0.42rem 0.6rem; }
+    .city-select-kicker { display: none; }
+    .city-menu { left: 0; right: auto; width: 100%; }
+    .fmt-switch { grid-area: format; }
+    .install-btn { display: none !important; }
+
+    /* Hero: single column, orbital ring removed on phones */
+    .hero {
+      min-height: 0;
       justify-content: flex-start;
-      gap: 0.5rem;
-      width: 100%;
-      min-width: 0;
+      gap: 0.6rem;
+      padding: 0.4rem var(--pad) 0.9rem;
     }
-    .city-select {
-      flex: 1 1 100%;
-      min-width: 0;
+    .hero-axis,
+    .hero-ring { display: none; }
+    .hero-stage {
+      min-height: 0;
+      flex: 0 0 auto;
+      grid-template-columns: minmax(0, 1fr);
     }
-    .city-select-btn {
-      width: 100%;
-      min-width: 0;
-    }
-    .city-menu {
-      left: 0;
-      right: auto;
-      width: 100%;
-    }
-    .install-btn {
-      display: none !important;
-    }
-    .hero-ring {
-      width: 90vw;
-    }
-    .hero-copy {
+    .hero-center { min-width: 0; width: 100%; }
+    .hero-copy { max-width: 100%; min-width: 0; padding: 0; background: none; }
+    .clock-shell { width: 100%; }
+    .eyebrow {
+      margin-bottom: 0.6rem;
+      padding: 0.3rem 0.6rem;
+      font-size: 0.54rem;
+      letter-spacing: 0.14em;
+      white-space: nowrap;
       max-width: 100%;
-      min-width: 0;
     }
-    .quick-pin-bar {
-      max-width: 100%;
-      min-width: 0;
-    }
+
+    /* One-line clock: HH:MM and seconds side by side, seconds strip beneath */
     .dot-clock-wrap {
-      max-width: 100%;
-      flex-direction: column;
-      align-items: center;
-      padding: 0.75rem 0.9rem;
-    }
-    .dot-sec-col {
-      border-left: 0;
-      border-top: 1px solid var(--line-soft);
-      padding-left: 0;
-      padding-top: 0.5rem;
-      flex-direction: row;
-      align-items: center;
       width: 100%;
+      max-width: 100%;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem 0.6rem;
+      padding: 0.5rem 0.6rem 0.6rem;
     }
+    .dot-hm-svg { width: 58vw; max-width: 260px; }
+    .dot-sec-col {
+      width: auto;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.2rem;
+      padding: 0 0 0 0.6rem;
+      border-left: 1px solid var(--line-soft);
+      border-top: 0;
+    }
+    .dot-sec-svg { width: 19vw; max-width: 86px; }
+    .subsec-dots,
+    .pulse-row { display: none; }
+    .sec-strip {
+      display: grid;
+      flex: 0 0 100%;
+      grid-template-columns: repeat(60, minmax(0, 1fr));
+      gap: 2px;
+      height: 5px;
+      margin-top: 0.15rem;
+    }
+    .sec-strip span { border-radius: 1px; background: var(--dot-off); }
+    .sec-strip span.passed { background: rgba(227, 154, 103, 0.42); }
+    .sec-strip span.active { background: #ffffff; box-shadow: 0 0 6px var(--copper-glow); }
+
+    .hero-date {
+      margin-top: 0.55rem;
+      gap: 0.25rem;
+      font-size: 0.56rem;
+      letter-spacing: 0.1em;
+    }
+    .hero-coords { display: none; }
+
+    /* Timeline, newswire and footer cue: one line each where possible */
+    .hero-foot { width: 100%; min-width: 0; gap: 0.6rem; padding-top: 0; }
+    .timeline { padding: 0.7rem 0.75rem 0.6rem; min-width: 0; }
+    .timeline-top { margin-bottom: 0.4rem; gap: 0.5rem; }
+    .micro-extra { display: none; }
+    .timeline-state { gap: 0.4rem; }
+    .range-scale {
+      justify-content: space-between;
+      margin-top: 0.25rem;
+      font-size: 0.5rem;
+      letter-spacing: 0.08em;
+    }
+    .range-scale em { display: none; }
+    .scroll-cue > span:first-child { display: none; }
+    .newswire { min-width: 0; }
+    .newswire-head { flex-wrap: nowrap; padding: 0.35rem 0.7rem; }
+    .newswire-source,
+    .newswire-sync { display: none; }
+    .newswire-speed-btn { width: 30px; height: 26px; font-size: 0.9rem; }
+    .newswire-tape { height: 10rem; }
+
     .world-head {
       flex-direction: column;
       align-items: flex-start;
@@ -2056,77 +2125,13 @@
       align-items: flex-start;
       text-align: left;
     }
-    .grid {
-      grid-template-columns: 1fr;
-    }
-    .foot-drag {
-      margin-left: 0;
-    }
-    .hero {
-      min-height: 0;
-      justify-content: flex-start;
-      gap: 0.7rem;
-      padding-top: 0.2rem;
-      padding-bottom: 1.1rem;
-    }
-    .hero-stage {
-      min-height: 0;
-      flex: 0 0 auto;
-    }
-    .hero-copy {
-      padding: 0.35rem 0.4rem 0.15rem;
-    }
-    .eyebrow {
-      margin-bottom: 0.7rem;
-      font-size: 0.6rem;
-      letter-spacing: 0.18em;
-    }
-    .dot-clock-wrap {
-      gap: 0.5rem;
-      padding: 0.5rem 0.65rem;
-    }
-    .hero-date {
-      margin-top: 0.75rem;
-      font-size: 0.66rem;
-      letter-spacing: 0.16em;
-    }
-    .hero-coords {
-      margin-top: 0.35rem;
-      line-height: 1.7;
-    }
-    .quick-pin-bar {
-      margin-top: 0.65rem;
-      gap: 0.3rem;
-    }
-    .hero-foot {
-      gap: 0.8rem;
-      padding-top: 0.2rem;
-      min-width: 0;
-      width: 100%;
-    }
-    .timeline {
-      padding: 0.8rem 0.75rem;
-      min-width: 0;
-    }
-    .newswire {
-      min-width: 0;
-    }
-    .range-scale {
-      flex-wrap: wrap;
-      row-gap: 0.2rem;
-      column-gap: 0.3rem;
-      font-size: 0.44rem;
-      letter-spacing: 0.06em;
-    }
-    .range-scale span {
-      flex: 1 1 30%;
-      text-align: center;
-    }
-    .range-scale span:first-child { text-align: left; }
-    .range-scale span:last-child { text-align: right; }
-    .newswire-tape {
-      height: 10rem;
-    }
+    .grid { grid-template-columns: 1fr; }
+    .foot-drag { margin-left: 0; }
+  }
+
+  /* Portrait phones: compare deltas move out of the hero */
+  @media (max-width: 720px) and (orientation: portrait) {
+    .quick-pin-bar { display: none; }
   }
 </style>
 </head>
@@ -2282,11 +2287,14 @@
                   <span></span><span></span><span></span><span></span><span></span>
                   <span></span><span></span><span></span><span></span><span></span>
                 </div>
-                <div class="sec-telem-row">
+                <div class="sec-telem-row pulse-row">
                   <span>PULSE_10Hz</span>
                   <span class="ms-readout" id="clockMs">.00</span>
                 </div>
               </div>
+
+              <!-- Seconds strip: 60 segments, used on phones in place of the orbital ring -->
+              <div class="sec-strip" id="secStrip" aria-hidden="true"></div>
             </div>
           </div>
 
@@ -2356,7 +2364,7 @@
 
       <div class="timeline">
         <div class="timeline-top">
-          <span class="micro">TEMPORAL_SCRUBBER <span class="sep">//</span> <span id="scrubCityLabel">LONDON</span> 24H SOLAR VECTOR</span>
+          <span class="micro">TEMPORAL_SCRUBBER<span class="micro-extra"> <span class="sep">//</span> <span id="scrubCityLabel">LONDON</span> 24H SOLAR VECTOR</span></span>
           <div class="timeline-state">
             <button type="button" class="step-btn" id="stepBackBtn" title="Step back 15 minutes">−15m</button>
             <button type="button" class="step-btn" id="stepFwdBtn" title="Step forward 15 minutes">+15m</button>
@@ -2369,11 +2377,11 @@
         </div>
         <input type="range" id="scrub" min="0" max="1439" step="1" value="0" aria-label="Scrub London time of day">
         <div class="range-scale" aria-hidden="true">
-          <span>00:00 · MIDNIGHT</span>
-          <span class="solar-tag">06:00 · DAWN</span>
-          <span class="solar-tag">12:00 · SOLAR NOON</span>
-          <span class="solar-tag">18:00 · DUSK</span>
-          <span>24:00 · CYCLE_END</span>
+          <span>00:00<em> · MIDNIGHT</em></span>
+          <span class="solar-tag">06:00<em> · DAWN</em></span>
+          <span class="solar-tag">12:00<em> · SOLAR NOON</em></span>
+          <span class="solar-tag">18:00<em> · DUSK</em></span>
+          <span>24:00<em> · CYCLE_END</em></span>
         </div>
       </div>
 
@@ -2797,6 +2805,17 @@
       secRingCircles.push(c);
     }
     els.ringSecDots.appendChild(frag);
+  })();
+
+  const secStripCells = [];
+  (function buildSecStrip() {
+    const strip = document.getElementById("secStrip");
+    if (!strip) return;
+    for (let s = 0; s < 60; s++) {
+      const cell = document.createElement("span");
+      strip.appendChild(cell);
+      secStripCells.push(cell);
+    }
   })();
 
   // ==========================================================================
@@ -3444,6 +3463,10 @@
       if (s < secInt) secRingCircles[s].setAttribute("class", "passed");
       else if (s === secInt) secRingCircles[s].setAttribute("class", "active");
       else secRingCircles[s].setAttribute("class", "");
+    }
+
+    for (let s = 0; s < secStripCells.length; s++) {
+      secStripCells[s].className = s < secInt ? "passed" : s === secInt ? "active" : "";
     }
 
     if (t.suffix) {
