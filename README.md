@@ -75,7 +75,7 @@ The strip above the temporal scrubber is a zero-config newswire. It intentionall
 - **Refresh:** the GitHub Pages workflow fetches the feeds every **15 minutes**; an open page checks `news.json` every **5 minutes** and whenever the tab becomes visible. If the edition hasn’t changed, the ticker keeps running without resetting.
 - **Display:** two stacked canvas ticker rows; headline text is white in the solid **Chakra Petch** face, source tags are signal red. It scrolls continuously, including on hover, with a restrained horizontal afterimage trail to soften fast motion on TV panels.
 - **Speed control:** the **−** and **+** buttons beside the provider names change the speed by **5 px/s** at a time. Default is **200 px/s**; the maximum is **400 px/s**.
-- **Frame budget:** the canvas ticker is capped at **72 fps** and bakes its afterimage into each headline cache, so a 144 Hz display draws every other refresh instead of every refresh. Clock seconds run on a timer independent of `requestAnimationFrame`, preventing skipped seconds when rendering is busy.
+- **Frame budget:** the canvas ticker draws on every display refresh, so 144 Hz screens get full-rate motion, and it bakes its afterimage into each headline cache. The LED matrices carry one glow filter per matrix, not per lit dot, since per-dot filters re-rasterise on every paint and stall the newswire during scroll. Clock seconds run on a timer independent of `requestAnimationFrame`, preventing skipped seconds when rendering is busy.
 - **No API key, no CORS:** the fetch happens in GitHub Actions, not in the browser. Only headline, source, link, and timestamp are stored.
 - **Offline:** the service worker caches the last `news.json`, so the installed PWA keeps the previous edition when offline.
 

@@ -820,6 +820,7 @@
       0 20px 60px rgba(0, 0, 0, 0.75),
       inset 0 1px 0 rgba(255, 255, 255, 0.06);
     position: relative;
+    will-change: transform;
   }
 
   /* Technical corner bracket ticks on the clock chassis */
@@ -928,7 +929,6 @@
   }
   .led-cell.on {
     fill: var(--ink);
-    filter: drop-shadow(0 0 5px rgba(243, 238, 228, 0.65)) drop-shadow(0 0 11px rgba(227, 154, 103, 0.32));
   }
   .led-cell-sec {
     fill: var(--dot-off);
@@ -936,7 +936,6 @@
   }
   .led-cell-sec.on {
     fill: var(--copper-bright);
-    filter: drop-shadow(0 0 5px rgba(227, 154, 103, 0.75));
   }
   .led-colon {
     fill: var(--dot-off);
@@ -944,7 +943,14 @@
   }
   .led-colon.on {
     fill: var(--copper);
-    filter: drop-shadow(0 0 6px var(--copper-glow));
+  }
+  /* One glow per matrix, not per lit dot: per-dot filters are re-rasterised on
+     every paint and stall the newswire during scroll. */
+  .dot-hm-svg {
+    filter: drop-shadow(0 0 4px rgba(243, 238, 228, 0.45)) drop-shadow(0 0 10px rgba(227, 154, 103, 0.25));
+  }
+  .dot-sec-svg {
+    filter: drop-shadow(0 0 5px rgba(227, 154, 103, 0.6));
   }
 
   /* ==========================================================================
@@ -1273,6 +1279,7 @@
     background: rgba(7, 11, 13, 0.82);
     overflow: hidden;
     backdrop-filter: blur(8px);
+    will-change: transform;
   }
 
   .newswire::before {
@@ -2745,7 +2752,8 @@
       const rowStr = glyph[r];
       for (let c = 0; c < 7; c++) {
         const on = rowStr.charCodeAt(c) === 49; // '1'
-        cells[idx].setAttribute("class", on ? baseClass + " on" : baseClass);
+        const cls = on ? baseClass + " on" : baseClass;
+        if (cells[idx].getAttribute("class") !== cls) cells[idx].setAttribute("class", cls);
         idx++;
       }
     }
@@ -3213,14 +3221,6 @@
   function wireFrame(timestamp) {
     if (!wire.lastDraw) wire.lastDraw = timestamp;
     const sinceDraw = timestamp - wire.lastDraw;
-
-    // Cap the ticker at ~72 fps: every other refresh on a 144 Hz display,
-    // every frame on 60 Hz, and enough headroom to keep the clock timer smooth.
-    if (sinceDraw < 1000 / 72 - 1) {
-      wire.raf = requestAnimationFrame(wireFrame);
-      return;
-    }
-
     const delta = Math.min(0.05, sinceDraw / 1000);
     wire.lastDraw = timestamp;
     for (let i = 0; i < wire.rows.length; i++) {
