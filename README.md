@@ -53,7 +53,7 @@ The [`tv/`](tv/) folder contains a 1920×1080 build for LG webOS televisions: th
 
 ```powershell
 npm run tv       # serve it on the LAN for the TV browser
-npm run tv:ipk   # build dist/com.rco.meridian.tv_1.0.0_all.ipk
+npm run tv:ipk   # build dist/com.rco.meridian.tv_1.0.3_all.ipk
 ```
 
 See [`TV-SETUP.md`](TV-SETUP.md) for the TV install, startup, and debloat notes.
@@ -97,6 +97,24 @@ To preview the live wire locally:
 ```bash
 npm run news:fetch
 ```
+
+### Watchdog (optional, local)
+
+GitHub's scheduled runs are best-effort and can silently miss slots. `scripts/news-watchdog.mjs` checks the published edition and dispatches the Pages workflow only when it is **older than 20 minutes** and no deploy is already active. It reuses the local `gh` login, so no token is stored in the script or task.
+
+On Windows, register it to run every 5 minutes while you are logged on:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/install-news-watchdog.ps1
+```
+
+Remove it with:
+
+```powershell
+Unregister-ScheduledTask -TaskName "Meridian News Watchdog" -Confirm:$false
+```
+
+The log lives at `%LOCALAPPDATA%\Meridian\news-watchdog.log`. The machine must be on and logged in; for a machine-independent guarantee, run the same script from a cloud scheduler with a fine-grained token.
 
 Commit a placeholder `news.json`; the deployed artifact is refreshed by CI. Headlines are attributed and link to the original BBC articles. If you want additional providers or a user-selectable feed, that is when a Settings section would make sense.
 
@@ -173,3 +191,6 @@ This regenerates the 4K SVG and the standalone wallpaper studio. See [`wallpaper
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+
+
