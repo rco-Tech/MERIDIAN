@@ -19,3 +19,6 @@ Desktop.ini
 
 # Generated Lively project entry point
 wallpaper/rtech/lively/index.html
+
+# TV app build output
+dist/

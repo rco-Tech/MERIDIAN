@@ -11,6 +11,9 @@
   "license": "MIT",
   "scripts": {
     "news:fetch": "node scripts/fetch-news.mjs",
+    "tv": "node scripts/serve-tv.mjs",
+    "tv:package": "node scripts/build-tv-app.mjs",
+    "tv:ipk": "npm run tv:package && npx --yes --package @webos-tools/cli ares-package dist/meridian-tv -o dist",
     "wallpaper:svg": "node wallpaper/rtech/generate-rtech-wallpaper.mjs",
     "wallpaper:studio": "node wallpaper/rtech/build-studio.mjs",
     "wallpaper:build": "npm run wallpaper:svg && npm run wallpaper:studio"

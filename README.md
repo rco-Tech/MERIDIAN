@@ -49,11 +49,11 @@ No install step is required. Google Fonts are loaded from the network; the page 
 
 ## TV / webOS startup page
 
-The [`tv/`](tv/) folder contains a 1920×1080 build for LG webOS televisions: the chronometer and newswire from the main page, plus a bottom dock for installed apps and TV settings. It uses local fonts, Magic Remote navigation, and can be packaged as a webOS app (`com.rco.meridian.tv`).
+The [`TV/`](TV/) folder contains a 1920×1080 build for LG webOS televisions: the chronometer and newswire from the main page, plus a bottom dock for installed apps and TV settings. It uses local fonts, Magic Remote navigation, and can be packaged as a webOS app (`com.rco.meridian.tv`).
 
 ```powershell
 npm run tv       # serve it on the LAN for the TV browser
-npm run tv:ipk   # build dist/com.rco.meridian.tv_1.0.3_all.ipk
+npm run tv:ipk   # build dist/com.rco.meridian.tv_1.0.6_all.ipk
 ```
 
 See [`TV-SETUP.md`](TV-SETUP.md) for the TV install, startup, and debloat notes.
@@ -192,6 +192,7 @@ This regenerates the 4K SVG and the standalone wallpaper studio. See [`wallpaper
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
 
 
 

@@ -1,7 +1,7 @@
 {
   "provider": "BBC News + DIGI24",
-  "updated": "2026-11-28T00:00:00.000Z",
-  "standby": true,
+  "updated": "2026-11-29T11:08:04.875Z",
+  "standby": false,
   "feeds": [
     {
       "id": "intl",
@@ -9,10 +9,64 @@
       "label": "WORLD",
       "items": [
         {
-          "title": "Wire feed standby — headlines refresh on the next deployment",
-          "source": "STANDBY",
-          "link": "https://www.bbc.com/news",
-          "published": "2026-11-28T00:00:00.000Z"
+          "title": "Table for one: Why my self-care treat is a fancy meal on my own",
+          "link": "https://www.bbc.co.uk/news/articles/cw8dv11dp2yeo?at_medium=RSS&at_campaign=rss",
+          "source": "BBC BUSINESS",
+          "published": "2026-11-29T10:42:17.000Z"
+        },
+        {
+          "title": "Israeli leadership rivals hold talks to break election deadlock",
+          "link": "https://www.bbc.co.uk/news/articles/c862pnqlx73wo?at_medium=RSS&at_campaign=rss",
+          "source": "BBC WORLD",
+          "published": "2026-11-29T09:15:55.000Z"
+        },
+        {
+          "title": "Harsh winter in Europe could drive energy prices 'even higher', agency boss warns",
+          "link": "https://www.bbc.co.uk/news/articles/cm3vgznnkdqdo?at_medium=RSS&at_campaign=rss",
+          "source": "BBC BUSINESS",
+          "published": "2026-11-29T08:54:20.000Z"
+        },
+        {
+          "title": "Why Spain's election is so important",
+          "link": "https://www.bbc.co.uk/news/videos/cke8905v712no?at_medium=RSS&at_campaign=rss",
+          "source": "BBC WORLD",
+          "published": "2026-11-29T08:41:47.000Z"
+        },
+        {
+          "title": "Spaniards vote in general election with PM Sanchez in tight race",
+          "link": "https://www.bbc.co.uk/news/articles/cxvg29m9393do?at_medium=RSS&at_campaign=rss",
+          "source": "BBC WORLD",
+          "published": "2026-11-29T08:04:28.000Z"
+        },
+        {
+          "title": "Independent shops pin hopes on Christmas events",
+          "link": "https://www.bbc.co.uk/news/articles/ckregvpv2de5o?at_medium=RSS&at_campaign=rss",
+          "source": "BBC BUSINESS",
+          "published": "2026-11-29T07:36:49.000Z"
+        },
+        {
+          "title": "How to cut the cost of Christmas, from dinners to days out",
+          "link": "https://www.bbc.co.uk/news/articles/cqn70d8n50jxo?at_medium=RSS&at_campaign=rss",
+          "source": "BBC BUSINESS",
+          "published": "2026-11-29T07:08:06.000Z"
+        },
+        {
+          "title": "What do people think of Translink's off-peak discount ending?",
+          "link": "https://www.bbc.co.uk/news/videos/cqly4vxekgpdo?at_medium=RSS&at_campaign=rss",
+          "source": "BBC BUSINESS",
+          "published": "2026-11-29T06:50:21.000Z"
+        },
+        {
+          "title": "Google halts 'illegal construction' of Belgian AI data centre",
+          "link": "https://www.bbc.co.uk/news/articles/c9m2jz4vnmreo?at_medium=RSS&at_campaign=rss",
+          "source": "BBC WORLD",
+          "published": "2026-11-29T02:28:05.000Z"
+        },
+        {
+          "title": "Taiwan's opposition fends off Beijing critic to hold Taipei mayoralty",
+          "link": "https://www.bbc.co.uk/news/articles/c58j4mw1ndwyo?at_medium=RSS&at_campaign=rss",
+          "source": "BBC WORLD",
+          "published": "2026-11-29T02:17:31.000Z"
         }
       ]
     },
@@ -22,10 +76,64 @@
       "label": "ROMÂNIA",
       "items": [
         {
-          "title": "Fluxul de știri este în așteptare — titlurile se actualizează la următorul deploy",
-          "source": "STANDBY",
-          "link": "https://www.digi24.ro",
-          "published": "2026-11-28T00:00:00.000Z"
+          "title": "Reacția lui Dan Dungaciu după explicațiile lui Nicușor Dan privind anularea alegerilor: „A compromis grav credibilitatea instituției”",
+          "link": "https://www.digi24.ro/stiri/actualitate/politica/reactia-lui-dan-dungaciu-dupa-explicatiile-lui-nicusor-dan-privind-anularea-alegerilor-a-compromis-grav-credibilitatea-institutiei-4057607",
+          "source": "DIGI24",
+          "published": "2026-11-29T10:17:16.000Z"
+        },
+        {
+          "title": "Zelenski afirmă că Ucraina este pregătită pentru un armistițiu de-a lungul liniei actuale de front. „Un compromis foarte mare”",
+          "link": "https://www.digi24.ro/stiri/externe/zelenski-afirma-ca-ucraina-este-pregatita-pentru-un-armistitiu-de-a-lungul-liniei-actuale-de-front-un-compromis-foarte-mare-4057603",
+          "source": "DIGI24",
+          "published": "2026-11-29T10:14:33.000Z"
+        },
+        {
+          "title": "Spania merge la urne: întrebarea este cine poate decide viitorul guvern. Sondajele anunță o luptă strânsă între stânga și dreapta",
+          "link": "https://www.digi24.ro/stiri/externe/spania-merge-la-urne-intrebarea-este-cine-poate-decide-viitorul-guvern-sondajele-anunta-o-lupta-stransa-intre-stanga-si-dreapta-4057499",
+          "source": "DIGI24",
+          "published": "2026-11-29T09:47:24.000Z"
+        },
+        {
+          "title": "Pagube provocate de vânt în București. O bucată din acoperișul unui bloc din Sectorul 4 s-a desprins",
+          "link": "https://www.digi24.ro/stiri/actualitate/53-de-masini-au-fost-avariate-de-copacii-doborati-de-vant-in-bucuresti-peste-100-de-interventii-in-capitala-si-ilfov-4057489",
+          "source": "DIGI24",
+          "published": "2026-11-29T09:24:03.000Z"
+        },
+        {
+          "title": "Iranul a folosit serviciul Starlink al lui Elon Musk pentru a lansa atacuri împotriva SUA (WP)",
+          "link": "https://www.digi24.ro/stiri/externe/iranul-a-folosit-serviciul-starlink-al-lui-elon-musk-pentru-a-lansa-atacuri-impotriva-sua-wp-4057565",
+          "source": "DIGI24",
+          "published": "2026-11-29T09:16:37.000Z"
+        },
+        {
+          "title": "Siegfried Mureșan: PSD a majorat pe șest salariile la companiile de stat, în timp ce pensionarii încă așteaptă indexarea pensiilor",
+          "link": "https://www.digi24.ro/stiri/actualitate/politica/siegfried-muresan-psd-a-majorat-pe-sest-salariile-la-companiile-de-stat-in-timp-ce-pensionarii-inca-asteapta-indexarea-pensiilor-4057575",
+          "source": "DIGI24",
+          "published": "2026-11-29T09:12:10.000Z"
+        },
+        {
+          "title": "Polițiștii au distrus o tonă de droguri confiscate în România. Heroină, cocaină și canabis, printre substanțe",
+          "link": "https://www.digi24.ro/stiri/actualitate/social/politistii-au-distrus-o-tona-de-droguri-confiscate-in-romania-heroina-cocaina-si-canabis-printre-substante-4057559",
+          "source": "DIGI24",
+          "published": "2026-11-29T08:45:14.000Z"
+        },
+        {
+          "title": "După vânt, vine gerul. Meteorologii au prelungit avertizarea de vreme rea pentru aproape toată țara",
+          "link": "https://www.digi24.ro/stiri/actualitate/o-noua-avertizare-de-vant-puternic-azi-pentru-aproape-o-treime-din-tara-cum-se-circula-pe-marile-sosele-4057469",
+          "source": "DIGI24",
+          "published": "2026-11-29T08:24:48.000Z"
+        },
+        {
+          "title": "Libia va solicita despăgubiri din partea Ucrainei pentru atacul asupra portului Benghazi",
+          "link": "https://www.digi24.ro/stiri/externe/libia-va-solicita-despagubiri-din-partea-ucrainei-pentru-atacul-asupra-portului-benghazi-4057545",
+          "source": "DIGI24",
+          "published": "2026-11-29T08:09:50.000Z"
+        },
+        {
+          "title": "Prințul Harry și regele Charles, întâlnire în secret în Scoția. Meghan Markle nu a fost prezentă",
+          "link": "https://www.digi24.ro/stiri/externe/printul-harry-si-regele-charles-intalnire-in-secret-in-scotia-meghan-markle-nu-a-fost-prezenta-4057531",
+          "source": "DIGI24",
+          "published": "2026-11-29T07:59:26.000Z"
         }
       ]
     }

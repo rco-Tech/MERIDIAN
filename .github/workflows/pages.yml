@@ -37,6 +37,8 @@ jobs:
           cp index.html 404.html robots.txt sitemap.xml site.webmanifest sw.js news.json _site/
           cp -r assets _site/assets
           cp -r wallpaper _site/wallpaper
+          cp -r TV _site/TV
+          cp news.json _site/TV/news.json
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
