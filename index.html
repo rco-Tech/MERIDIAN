@@ -2333,7 +2333,7 @@
      The ring is sized to the short axis and the clock card is compacted so the
      60-second dot circle clears the card instead of hiding behind it.
      ========================================================================== */
-  @media (orientation: landscape) and (max-height: 560px) {
+  @media (orientation: landscape) and (max-width: 1200px) {
     .hero {
       min-height: 0;
       gap: 0.6rem;
@@ -2342,9 +2342,11 @@
     }
     .hero-stage { min-height: min(94vh, 62vw); }
     .hero-ring { width: min(94vh, 62vw); }
-    .hero-copy { padding: 0.7rem 1.1rem; }
-    .dot-hm-svg { width: clamp(140px, 20vw, 240px); }
-    .dot-sec-svg { width: clamp(38px, 5vw, 60px); }
+    .hero-copy { padding: 0.6rem 0.9rem; }
+    /* Let HH:MM grow to fill the chassis on landscape instead of staying small. */
+    .dot-clock-wrap { padding: 0.7rem 0.9rem; }
+    .dot-hm-svg { width: clamp(260px, 52vw, 640px); }
+    .dot-sec-svg { width: clamp(56px, 10vw, 130px); }
     .eyebrow { margin-bottom: 0.6rem; }
     .hero-date { margin-top: 0.5rem; }
     .hero-foot { padding-top: 0.2rem; gap: 0.7rem; }
