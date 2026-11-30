@@ -1,5 +1,5 @@
 /* Meridian service worker — offline shell for the PWA */
-const CACHE_NAME = "meridian-shell-v3";
+const CACHE_NAME = "meridian-shell-v4";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -8,6 +8,7 @@ const CORE_ASSETS = [
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
   "./assets/icons/icon-maskable-512.png",
+  "./assets/icons/apple-touch-icon-180.png",
   "./site.webmanifest"
 ];
 
