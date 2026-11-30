@@ -17,7 +17,7 @@ Meridian is a dependency-free web instrument. Pick any of nine clock nodes; the 
 - **Pinned comparisons** — a compact 4×2 **COMPARE_DELTA** pad under the clock sits inside the ring; pin any observatory to plot its phase delta as a patina arc on the ring.
 - **Time-travel scrubber** — scrub or step through the selected city's 24-hour day.
 - **Newswire ticker** — two continuous solid-type lines: BBC World/Business/Technology and Romanian **DIGI24**, with white headlines and red source tags. The header **− / +** controls adjust the scroll speed in 5 px/s steps (default 200, up to 400).
-- **Phone layout** — two-row header, an oversized LED clock with a numeric seconds readout beside a 60-segment strip, and the newswire/scrubber docked at the bottom of the first screen. Compare deltas are hidden in portrait.
+- **Phone layout** — two-row header, an oversized LED clock that restores the copper seconds matrix above a 60-segment rail, a collapsible temporal scrubber, and the newswire docked at the bottom of the first screen. Compare deltas are hidden in portrait.
 - **2K / large-screen scale** — from 1600px wide, the layout expands to 1800px and the ring, stage, clock card and newswire scale together, so the clock card sits inside the orbital ring instead of overhanging it.
 - **12H / 24H**, keyboard shortcuts, responsive layout, reduced-motion support, and accessible live announcements.
 - **PWA-installable** — install it from Edge or Chrome, pin it to the taskbar, or add it to a phone home screen. Works offline after the first visit.
@@ -84,12 +84,13 @@ The service worker caches the interface shell and the clock's assets. The clock 
 The strip above the temporal scrubber is a zero-config newswire. It intentionally has no Settings panel yet: the source and cadence are fixed.
 
 - **Source:** BBC World, BBC Business, and BBC Technology RSS on the top line; Romanian **DIGI24** on the second line.
-- **Refresh:** the GitHub Pages workflow fetches the feeds every **15 minutes**, timed at **:07, :22, :37 and :52** to avoid GitHub's busiest scheduler slots; an open page checks `news.json` every **5 minutes** and whenever the tab becomes visible. If the edition hasn’t changed, the ticker keeps running without resetting.
-- **Freshness:** the header shows **LIVE** only while the published edition is under 45 minutes old; older editions read **STALE 2H** in copper, and the desktop sync line shows the last sync time and age. GitHub's schedule is best-effort, so a dropped run is visible rather than silently passing as current.
+- **Refresh:** the GitHub Pages workflow fetches the feeds every **10 minutes**, timed at **:04, :14, :24, :34, :44 and :54** to avoid GitHub's busiest scheduler slots; an open page checks `news.json` every **5 minutes** and whenever the tab becomes visible. If the edition hasn’t changed, the ticker keeps running without resetting.
+- **Browser fallback:** if the published edition is older than 45 minutes, an open page also tries a direct RSS refresh through the public `rss2json` bridge and caches the result locally. When that succeeds the header reads **LIVE** with `DIRECT SYNC`; when it fails, the last published edition stays on screen.
+- **Freshness:** the header shows **LIVE** only while the newest edition is under 45 minutes old; older editions read **STALE 2H** in copper, and the desktop sync line shows the last sync time and age. GitHub's schedule is best-effort, so a dropped run is visible rather than silently passing as current.
 - **Display:** two stacked canvas ticker rows; headline text is white in the solid **Chakra Petch** face, source tags are signal red. It scrolls continuously, including on hover, with a restrained horizontal afterimage trail to soften fast motion on TV panels.
 - **Speed control:** the **−** and **+** buttons beside the provider names change the speed by **5 px/s** at a time. Default is **200 px/s**; the maximum is **400 px/s**.
 - **Frame budget:** the canvas ticker draws on every display refresh, so 144 Hz screens get full-rate motion, and it bakes its afterimage into each headline cache. The LED matrices carry one glow filter per matrix, not per lit dot, since per-dot filters re-rasterise on every paint and stall the newswire during scroll. Clock seconds run on a timer independent of `requestAnimationFrame`, preventing skipped seconds when rendering is busy.
-- **No API key, no CORS:** the fetch happens in GitHub Actions, not in the browser. Only headline, source, link, and timestamp are stored.
+- **No API key:** the primary fetch happens in GitHub Actions. The stale-edition fallback uses the `rss2json` CORS bridge in the browser, so no API key or secret is stored. Only headline, source, link, and timestamp are used.
 - **Offline:** the service worker caches the last `news.json`, so the installed PWA keeps the previous edition when offline.
 
 To preview the live wire locally:
@@ -100,7 +101,7 @@ npm run news:fetch
 
 ### Watchdog (optional, local)
 
-GitHub's scheduled runs are best-effort and can silently miss slots. `scripts/news-watchdog.mjs` checks the published edition and dispatches the Pages workflow only when it is **older than 20 minutes** and no deploy is already active. It reuses the local `gh` login, so no token is stored in the script or task.
+GitHub's scheduled runs are best-effort and can silently miss slots. The browser fallback above keeps an open page current, but the deployed `news.json` can still age. `scripts/news-watchdog.mjs` checks the published edition and dispatches the Pages workflow only when it is **older than 20 minutes** and no deploy is already active. It reuses the local `gh` login, so no token is stored in the script or task.
 
 On Windows, register it to run every 5 minutes while you are logged on:
 

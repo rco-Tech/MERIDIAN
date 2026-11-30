@@ -1,5 +1,5 @@
 /* Meridian service worker — offline shell for the PWA */
-const CACHE_NAME = "meridian-shell-v2";
+const CACHE_NAME = "meridian-shell-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",

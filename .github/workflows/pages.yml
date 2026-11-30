@@ -5,9 +5,10 @@ on:
     branches:
       - main
   schedule:
-    # Every 15 minutes, offset from the hour: GitHub drops scheduled slots at
-    # :00/:15/:30/:45 when Actions is busy.
-    - cron: "7,22,37,52 * * * *"
+    # Every 10 minutes, offset from the hour: GitHub drops scheduled slots at
+    # :00/:10/:20/:30/:40/:50 when Actions is busy. The page also has a
+    # browser-side RSS fallback for when the scheduler misses anyway.
+    - cron: "4,14,24,34,44,54 * * * *"
   workflow_dispatch:
 
 permissions:
