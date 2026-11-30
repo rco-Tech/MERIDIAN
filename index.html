@@ -683,7 +683,7 @@
     position: absolute;
     left: 50%;
     top: 50%;
-    width: clamp(340px, 55vmin, 590px);
+    width: clamp(240px, 55vmin, 590px);
     aspect-ratio: 1;
     transform: translate(-50%, -50%);
     z-index: 0;
@@ -740,11 +740,11 @@
 
   /* 60-second inner LED dot ring */
   #ringSecDots circle {
-    fill: rgba(243, 238, 228, 0.08);
+    fill: rgba(243, 238, 228, 0.16);
     transition: fill 0.2s ease, r 0.2s ease;
   }
   #ringSecDots circle.passed {
-    fill: rgba(227, 154, 103, 0.48);
+    fill: rgba(227, 154, 103, 0.62);
   }
   #ringSecDots circle.active {
     fill: #ffffff;
@@ -2277,82 +2277,78 @@
     .hero-copy { width: 100%; }
     .hero-axis { display: block; }
 
-    /* Three-tier clock card: oversized HH:MM matrix, copper SS module and a
-       60-second rail. This mirrors the desktop chassis on a portrait canvas. */
+    /* Centered stacked chronometer: full-width HH:MM on top, a single centered
+       copper SS module beneath it, then the 60-second rail. One seconds
+       readout (the matrix), no duplicated numeral, everything on the axis. */
     .dot-clock-wrap {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      grid-template-areas:
-        "hm hm"
-        "secmtx secmeta"
-        "secmtx subsec"
-        "strip strip";
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 0.5rem 0.6rem;
-      padding: 0.55rem 0.45rem 0.65rem;
+      gap: 0.6rem;
+      padding: 0.7rem 0.6rem 0.75rem;
     }
     .dot-clock-wrap > .dot-clock-svg-group {
-      grid-area: hm;
-      justify-self: stretch;
       width: 100%;
       min-width: 0;
     }
     .dot-hm-svg { width: 100%; max-width: 100%; }
 
-    /* The seconds matrix returns as a copper module, like the desktop clock. */
-    .dot-sec-col { display: contents; }
-    .dot-sec-col > .dot-clock-svg-group {
-      grid-area: secmtx;
-      display: block;
-      align-self: center;
-      width: clamp(74px, 23vw, 108px);
-      padding-right: 0.6rem;
-      border-right: 1px solid var(--line-soft);
-    }
-    .dot-sec-svg { width: 100%; max-width: 100%; }
-    .dot-sec-col > .sec-telem-row:not(.pulse-row) {
-      grid-area: secmeta;
-      width: auto;
-      justify-content: flex-start;
-      align-items: baseline;
+    .dot-sec-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       gap: 0.45rem;
+      width: 100%;
       padding: 0;
       border: 0;
     }
-    .dot-sec-col > .sec-telem-row > span:first-child { display: inline; }
-    .dot-sec-col > .subsec-dots {
-      grid-area: subsec;
-      width: 100%;
-      align-self: start;
+    /* AM/PM badge (12H only) sits centered above the seconds module. */
+    .dot-sec-col > .sec-telem-row {
+      order: -1;
+      width: auto;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0;
+      border: 0;
     }
+    .dot-sec-col > .sec-telem-row > span:first-child { display: none; }
+    .dot-sec-col .sec-num { display: none; }
+    .dot-sec-col > .dot-clock-svg-group {
+      width: clamp(96px, 30vw, 150px);
+    }
+    .dot-sec-svg { width: 100%; max-width: 100%; }
+    .dot-sec-col > .subsec-dots { width: clamp(96px, 30vw, 150px); }
     .dot-sec-col > .pulse-row { display: none; }
-    .sec-num {
-      display: inline-flex;
-      align-items: baseline;
-      font-family: var(--font-tech);
-      font-size: clamp(1.55rem, 7vw, 2.1rem);
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      line-height: 1;
-      color: var(--copper);
-      font-variant-numeric: tabular-nums;
-    }
-    .sec-num::after {
-      content: "s";
-      margin-left: 0.12em;
-      font-family: var(--font-mono);
-      font-size: 0.5em;
-      letter-spacing: 0.1em;
-      color: var(--ink-faint);
-    }
     .sec-strip {
-      grid-area: strip;
       width: 100%;
       height: 6px;
-      margin: 0.1rem 0 0;
+      margin: 0;
     }
 
     .quick-pin-bar { display: none; }
+  }
+
+  /* ==========================================================================
+     SHORT / LANDSCAPE SCREENS: KEEP THE ORBITAL SECONDS RING ON-SCREEN
+     The ring is sized to the short axis and the clock card is compacted so the
+     60-second dot circle clears the card instead of hiding behind it.
+     ========================================================================== */
+  @media (orientation: landscape) and (max-height: 560px) {
+    .hero {
+      min-height: 0;
+      gap: 0.6rem;
+      padding-top: 0.5rem;
+      padding-bottom: 0.9rem;
+    }
+    .hero-stage { min-height: min(94vh, 62vw); }
+    .hero-ring { width: min(94vh, 62vw); }
+    .hero-copy { padding: 0.7rem 1.1rem; }
+    .dot-hm-svg { width: clamp(140px, 20vw, 240px); }
+    .dot-sec-svg { width: clamp(38px, 5vw, 60px); }
+    .eyebrow { margin-bottom: 0.6rem; }
+    .hero-date { margin-top: 0.5rem; }
+    .hero-foot { padding-top: 0.2rem; gap: 0.7rem; }
+    .newswire-tape { height: 6rem; }
   }
 
   /* ==========================================================================
@@ -3073,7 +3069,7 @@
       const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
       c.setAttribute("cx", (400 + Math.sin(angle) * r).toFixed(2));
       c.setAttribute("cy", (400 - Math.cos(angle) * r).toFixed(2));
-      c.setAttribute("r", s % 5 === 0 ? "2.4" : "1.5");
+      c.setAttribute("r", s % 5 === 0 ? "2.9" : "1.9");
       frag.appendChild(c);
       secRingCircles.push(c);
     }
